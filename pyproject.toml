@@ -1,0 +1,14 @@
+[project]
+name = "tripgether"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.118.0",
+    "faster-whisper>=1.2.0",
+    "google-genai>=1.39.1",
+    "instaloader>=4.14.2",
+    "pydantic-settings>=2.11.0",
+    "uvicorn[standard]>=0.37.0",
+]

@@ -1,0 +1,32 @@
+"""src.modules.stt.py
+추출한 오디오를 STT를 이용해 텍스트로 변환합니다.
+"""
+from io import BytesIO
+from faster_whisper import WhisperModel
+
+
+def get_reel_transcription(audio_stream: BytesIO) -> str:
+    """
+    Faster-Whisper 모델을 사용해 오디오 파일을 텍스트로 변환합니다.
+
+    Args:
+        - audio_stream(BytesIO): 릴스 오디오 인메모리 바이너리 파일
+
+    Returns:
+        - full_text(str): 릴스 오디오의 텍스트 변환물
+    """
+
+    model_size = "small"
+    
+    model = WhisperModel(
+        model_size,
+        device="cpu",
+        compute_type="int8"
+    )
+
+    segments, info = model.transcribe(audio_stream, language="ko", beam_size=5)
+    
+    print(f"감지된 언어: '{info.language}' (정확도: {info.language_probability:.2f})")
+    
+    full_text = "".join(segment.text for segment in segments)
+    return full_text
