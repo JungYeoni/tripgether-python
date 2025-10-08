@@ -153,8 +153,8 @@ jobs:
             CONTAINER_NAME="${PROJECT_NAME}"
 
             # 브랜치에 따른 환경별 설정
-            if [ "$BRANCH" == "deploy" ]; then
-              # 🏭 프로덕션 환경 (deploy 브랜치)
+            if [ "$BRANCH" == "main" ] || [ "$BRANCH" == "deploy" ]; then
+              # 🏭 프로덕션 환경 (main/deploy 브랜치)
               PORT=${{ secrets.PYTHON_MAIN_PORT}}
               CONTAINER_NAME="${PROJECT_NAME}"
               echo "🏭 프로덕션 환경으로 배포합니다"
@@ -213,7 +213,7 @@ jobs:
               --name $CONTAINER_NAME \
               -e TZ=Asia/Seoul \
               -v /etc/localtime:/etc/localtime:ro \
-              -v /volume1/projects/tripgether/python:/mnt/tripgether/python \
+              -v /volume1/projects/tripgether/python:/mnt/tripgether\
               ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}
 
             # ============================================================
