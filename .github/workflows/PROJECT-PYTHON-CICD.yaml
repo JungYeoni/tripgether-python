@@ -213,7 +213,7 @@ jobs:
               --name $CONTAINER_NAME \
               -e TZ=Asia/Seoul \
               -v /etc/localtime:/etc/localtime:ro \
-              -v /volume1/projects/${PROJECT_NAME}:/mnt/${PROJECT_NAME} \
+              -v /volume1/projects/tripgether/python:/mnt/tripgether/python \
               ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}
 
             # ============================================================
