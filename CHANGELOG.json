@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "lastUpdated": "2025-10-08T03:57:11Z",
+    "currentVersion": "0.1.2",
+    "projectType": "python",
+    "totalReleases": 1
+  },
+  "releases": [
+    {
+      "version": "0.1.2",
+      "project_type": "python",
+      "date": "2025-10-08",
+      "pr_number": 2,
+      "raw_summary": "Summary by CodeRabbit\n\n신기능\n\nFastAPI 앱용 Docker 이미지 및 컨테이너 실행 설정 제공(포트 8000, 타임존 적용)으로 배포 가능해짐.\n\n\n작업(Chores)\n\n.dockerignore 추가로 불필요한 파일을 Docker 빌드에서 제외.\nGitHub Actions 워크플로우 도입: 푸시/수동 실행 시 빌드·이미지 푸시 및 원격 서버 배포 자동화.\n.gitignore에 .env, .idea/ 무시 규칙 추가.\n버전 업데이트: 0.1.1 → 0.1.2 (version.yml 타임스탬프 갱신 포함).",
+      "parsed_changes": {
+        "신기능": {
+          "title": "신기능",
+          "items": [
+            "FastAPI 앱용 Docker 이미지 및 컨테이너 실행 설정 제공(포트 8000, 타임존 적용)으로 배포 가능해짐."
+          ]
+        },
+        "작업_chores": {
+          "title": "작업(Chores)",
+          "items": [
+            ".dockerignore 추가로 불필요한 파일을 Docker 빌드에서 제외.",
+            "GitHub Actions 워크플로우 도입: 푸시/수동 실행 시 빌드·이미지 푸시 및 원격 서버 배포 자동화.",
+            ".gitignore에 .env, .idea/ 무시 규칙 추가.",
+            "버전 업데이트: 0.1.1 → 0.1.2 (version.yml 타임스탬프 갱신 포함)."
+          ]
+        }
+      }
+    }
+  ]
+}
