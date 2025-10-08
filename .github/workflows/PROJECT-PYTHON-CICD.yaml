@@ -20,7 +20,7 @@ name: PROJECT-PYTHON-CICD
 # │ SERVER_HOST                 │ 배포 대상 서버 IP/도메인           │
 # │ SERVER_USER                 │ 서버 SSH 접속 사용자명             │
 # │ SERVER_PASSWORD             │ 서버 SSH 접속 비밀번호             │
-# │ PYTHON_MAIN_PORT            │ main 브랜치 배포 포트 (기본: 8000) │
+# │ PROJECT_MAIN_PORT            │ main 브랜치 배포 포트 (기본: 8000) │
 # │ ENV                         │ .env 파일 전체 내용                │
 # └─────────────────────────────┴────────────────────────────────────┘
 #
@@ -153,9 +153,9 @@ jobs:
             CONTAINER_NAME="${PROJECT_NAME}"
 
             # 브랜치에 따른 환경별 설정
-            if [ "$BRANCH" == "deploy" ]; then
-              # 🏭 프로덕션 환경 (deploy 브랜치)
-              PORT=${{ secrets.PYTHON_MAIN_PORT}}
+            if [ "$BRANCH" == "main" ] || [ "$BRANCH" == "deploy" ]; then
+              # 🏭 프로덕션 환경 (main/deploy 브랜치)
+              PORT=${{ secrets.PROJECT_MAIN_PORT}}
               CONTAINER_NAME="${PROJECT_NAME}"
               echo "🏭 프로덕션 환경으로 배포합니다"
 
@@ -213,7 +213,7 @@ jobs:
               --name $CONTAINER_NAME \
               -e TZ=Asia/Seoul \
               -v /etc/localtime:/etc/localtime:ro \
-              -v /volume1/projects/${PROJECT_NAME}:/mnt/${PROJECT_NAME} \
+              -v /volume1/projects/tripgether/python:/mnt/tripgether\
               ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}-${{ env.DOCKER_IMAGE_PREFIX }}:${BRANCH}
 
             # ============================================================
