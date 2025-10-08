@@ -2,7 +2,7 @@
 
 <!-- 수정하지마세요 최신버전이 자동으로 동기화 됩니다 -->
 <!-- 수정하지마세요 자동으로 동기화 됩니다 -->
-## 최신 버전 : v0.1.2 (2025-10-08)
+## 최신 버전 : v0.1.5 (2025-10-08)
 <!-- 수정하지마세요 최신버전이 자동으로 동기화 됩니다 -->
 
 [전체 버전 기록 보기](CHANGELOG.md)
@@ -14,19 +14,19 @@
 ```
 .
 ├── README.md
-├── pyproject.toml
+├── pyproject.toml              # 의존성 및 버전 관리용 파일
 ├── 📂src
 │   ├── 📂core
 │   │   ├── __init__.py
-│   │   └── 🔑config.py
+│   │   └── 🔑config.py         # 환경변수 할당
 │   ├── 📂modules
 │   │   ├── __init__.py
-│   │   ├── 🔊audio.py
-│   │   ├── 📸instagram.py
-│   │   ├── 🧠llm.py
-│   │   └── 🗣️stt.py
-│   ├── 🌐server.py
-│   └── 🚀workflow.py
+│   │   ├── 🔊audio.py          # ffmpeg 오디오 분리
+│   │   ├── 📸instagram.py      # 인스타그램 릴스 다운로드
+│   │   ├── 🧠llm.py            # LLM 정보 요약 생성
+│   │   └── 🗣️stt.py            # 음성 텍스트 변환
+│   ├── 🌐server.py             # fastapi 서버
+│   └── 🚀workflow.py           # 메인 워크플로우
 └── uv.lock
 ```
 ### Pipeline
