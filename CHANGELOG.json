@@ -1,11 +1,34 @@
 {
   "metadata": {
-    "lastUpdated": "2025-10-08T05:17:49Z",
-    "currentVersion": "0.1.6",
+    "lastUpdated": "2025-10-10T13:01:54Z",
+    "currentVersion": "0.1.7",
     "projectType": "python",
-    "totalReleases": 3
+    "totalReleases": 4
   },
   "releases": [
+    {
+      "version": "0.1.7",
+      "project_type": "python",
+      "date": "2025-10-10",
+      "pr_number": 7,
+      "raw_summary": "Summary by CodeRabbit\n\n문서\n\nREADME 버전 표기를 v0.1.5에서 v0.1.6으로 업데이트하고 한국어 설명 문장을 추가했습니다.\n서식과 공백을 정리했으며 “Try it out” 안내는 형식만 조정하고 내용은 동일합니다.\n\n\nChores\n\n프로젝트 버전을 0.1.6에서 0.1.7로 상향하고 메타데이터(최종 업데이트 정보 등)를 갱신했습니다.\n주석 서식을 미세 조정했습니다. 사용자 기능 변화는 없습니다.",
+      "parsed_changes": {
+        "문서": {
+          "title": "문서",
+          "items": [
+            "README 버전 표기를 v0.1.5에서 v0.1.6으로 업데이트하고 한국어 설명 문장을 추가했습니다.",
+            "서식과 공백을 정리했으며 “Try it out” 안내는 형식만 조정하고 내용은 동일합니다."
+          ]
+        },
+        "chores": {
+          "title": "Chores",
+          "items": [
+            "프로젝트 버전을 0.1.6에서 0.1.7로 상향하고 메타데이터(최종 업데이트 정보 등)를 갱신했습니다.",
+            "주석 서식을 미세 조정했습니다. 사용자 기능 변화는 없습니다."
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.6",
       "project_type": "python",
