@@ -30,6 +30,7 @@ def get_reel_video(url: str):
         if post.caption:
             caption_txt = post.caption
         else:
+            caption_txt = ""
             print("(이 릴스에는 본문 텍스트가 없습니다.)")
 
         if not post.video_url:
