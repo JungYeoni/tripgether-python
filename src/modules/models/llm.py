@@ -1,4 +1,4 @@
-"""src.modules.llm.py
+"""src.modules.models.llm.py
 인스타그램 게시물 캡션과 STT 변환된 스크립트를 기반으로 LLM을 이용해 내용을 정리합니다.
 """
 from google import genai

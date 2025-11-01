@@ -1,4 +1,4 @@
-"""src.modules.stt.py
+"""src.modules.models.stt.py
 추출한 오디오를 STT를 이용해 텍스트로 변환합니다.
 """
 from io import BytesIO

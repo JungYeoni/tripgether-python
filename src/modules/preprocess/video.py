@@ -1,5 +1,4 @@
 import os, glob, subprocess, json, time
-from paddleocr import PaddleOCR
 
 video = "input.mp4"
 out_dir = "frames"
@@ -8,22 +7,22 @@ os.makedirs(out_dir, exist_ok=True)
 # 1) 프레임 추출: 2fps
 subprocess.run(["ffmpeg", "-y", "-i", video, "-vf", "fps=2", f"{out_dir}/frame_%06d.jpg"], check=True)
 
-# 2) OCR
-ocr = PaddleOCR(use_gpu=False, lang="korean", use_angle_cls=True)
-results = []
-for img in sorted(glob.glob(f"{out_dir}/frame_*.jpg")):
-    # 프레임 인덱스→초 단위 타임스탬프(2fps 가정)
-    idx = int(os.path.basename(img).split("_")[1].split(".")[0])
-    ts = idx / 2.0
-    ocr_out = ocr.ocr(img, cls=True)
-    lines = []
-    for page in ocr_out:
-        for box, (text, conf) in page:
-            if conf >= 0.6:  # 임계값 튜닝
-                lines.append(text)
-    text = " ".join(lines).strip()
-    if text:
-        results.append({"time": ts, "text": text})
+# # 2) OCR
+# ocr = PaddleOCR(use_gpu=False, lang="korean", use_angle_cls=True)
+# results = []
+# for img in sorted(glob.glob(f"{out_dir}/frame_*.jpg")):
+#     # 프레임 인덱스→초 단위 타임스탬프(2fps 가정)
+#     idx = int(os.path.basename(img).split("_")[1].split(".")[0])
+#     ts = idx / 2.0
+#     ocr_out = ocr.ocr(img, cls=True)
+#     lines = []
+#     for page in ocr_out:
+#         for box, (text, conf) in page:
+#             if conf >= 0.6:  # 임계값 튜닝
+#                 lines.append(text)
+#     text = " ".join(lines).strip()
+#     if text:
+#         results.append({"time": ts, "text": text})
 
 # 3) 간단 병합: 인접 3초 이내 동일 텍스트는 병합
 merged = []
