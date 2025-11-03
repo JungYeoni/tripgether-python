@@ -1,10 +1,10 @@
 """src.workflow.py
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
-from src.modules.instagram import get_reel_video
-from src.modules.audio import get_reel_audio
-from src.modules.stt import get_reel_transcription
-from src.modules.llm import get_response
+from src.modules.preprocess.instagram import get_reel_video
+from src.modules.preprocess.audio import get_reel_audio
+from src.modules.models.stt import get_reel_transcription
+from src.modules.models.llm import get_response
 
 
 def process_reel(reel_url: str):

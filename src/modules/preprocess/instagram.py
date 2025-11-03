@@ -30,13 +30,20 @@ def get_reel_video(url: str):
         if post.caption:
             caption_txt = post.caption
         else:
+            caption_txt = ""
             print("(이 릴스에는 본문 텍스트가 없습니다.)")
 
-        if not post.video_url:
-            print("❌ 오류: 비디오 URL을 찾을 수 없습니다.")
-            return None, caption_txt
+        # if not post.video_url:
+        #     print("❌ 오류: 비디오 URL을 찾을 수 없습니다.")
+        #     return None, caption_txt
+        
+        # TODO: 비디오 검증 고도화
+        if post.is_video():
+            print("This post is video")
+            print(post.video_url)
+            response = requests.get(post.video_url)
 
-        response = requests.get(post.video_url)
+        # response = requests.get(post.video_url)
         response.raise_for_status()
 
         video_stream = BytesIO(response.content)

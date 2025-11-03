@@ -1,4 +1,4 @@
-"""src.modules.llm.py
+"""src.modules.models.llm.py
 인스타그램 게시물 캡션과 STT 변환된 스크립트를 기반으로 LLM을 이용해 내용을 정리합니다.
 """
 from google import genai
@@ -18,16 +18,11 @@ def get_response(caption: str, transcription: str):
     """
     client = genai.Client(api_key=settings.GOOGLE_API_KEY)
 
-    prompt = f"""<Context>에 주어진 여행지 정보를 <Style>의 양식에 맞춰 가공하라.
+    prompt = f"""<Context>에 주어진 여행지 정보에서 위치(주소)를 추출하라.
     
     # Context
     설명: {caption}
     발표자의 말: {transcription}
-
-    # Style
-    📍위치: 언급된 주소
-    💬장소 요약: 장소 정보 한줄 요약
-    ✅태그: 해시태그 List
     """
 
     response = client.models.generate_content(
