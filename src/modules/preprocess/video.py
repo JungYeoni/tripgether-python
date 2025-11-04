@@ -1,47 +1,92 @@
-import os, glob, subprocess, json, time
+"""src.modules.video.py
+본문 X, 오디오 X, 영상에만 정보가 담긴 릴스 분석 기능을 위한 모듈입니다.
+다운로드 된 릴스 영상에서 유의미한 프레임을 추출합니다. 
+"""
+import subprocess
+from io import BytesIO
+from typing import List, Tuple
+from PIL import Image
+import imagehash
 
-video = "input.mp4"
-out_dir = "frames"
-os.makedirs(out_dir, exist_ok=True)
 
-# 1) 프레임 추출: 2fps
-subprocess.run(["ffmpeg", "-y", "-i", video, "-vf", "fps=2", f"{out_dir}/frame_%06d.jpg"], check=True)
+def extract_unique_subtitle_frames(
+    video_stream: BytesIO,
+    roi_rect: Tuple[int, int, int, int],
+    sample_fps: int = 2,
+    hash_threshold: int = 5
+) -> List[Tuple[float, BytesIO]]:
+    """
+    관심 영역(ROI)의 시각적 변화를 감지하여 자막이 변경된 것으로 추정되는
+    고유한 전체 프레임을 추출합니다.
 
-# # 2) OCR
-# ocr = PaddleOCR(use_gpu=False, lang="korean", use_angle_cls=True)
-# results = []
-# for img in sorted(glob.glob(f"{out_dir}/frame_*.jpg")):
-#     # 프레임 인덱스→초 단위 타임스탬프(2fps 가정)
-#     idx = int(os.path.basename(img).split("_")[1].split(".")[0])
-#     ts = idx / 2.0
-#     ocr_out = ocr.ocr(img, cls=True)
-#     lines = []
-#     for page in ocr_out:
-#         for box, (text, conf) in page:
-#             if conf >= 0.6:  # 임계값 튜닝
-#                 lines.append(text)
-#     text = " ".join(lines).strip()
-#     if text:
-#         results.append({"time": ts, "text": text})
+    Args:
+        video_stream: 동영상 데이터 스트림.
+        roi_rect: (x, y, 너비, 높이) 형태의 관심 영역 사각형.
+        sample_fps: 초당 샘플링할 프레임 수.
+        hash_threshold: 이미지 해시 값의 차이 기준. 이 값보다 크면 다른 이미지로 판단.
 
-# 3) 간단 병합: 인접 3초 이내 동일 텍스트는 병합
-merged = []
-for r in results:
-    if merged and r["text"] == merged[-1]["text"] and r["time"] - merged[-1]["end"] <= 3:
-        merged[-1]["end"] = r["time"]
-    else:
-        merged.append({"start": r["time"], "end": r["time"], "text": r["text"]})
+    Returns:
+        (타임스탬프, 전체 프레임 BytesIO) 형태의 튜플 리스트.
+    """
+    video_stream.seek(0)
+    video_bytes = video_stream.read()
+    
+    # 1단계: ROI 영역만 샘플링하여 변화 시점 찾기
+    print("📊 1단계: 관심 영역(자막 위치)의 변화를 감지하는 중...")
+    
+    x, y, w, h = roi_rect
+    vf_crop = f"crop={w}:{h}:{x}:{y}"
+    
+    cmd_detect = [
+        "ffmpeg", "-hide_banner", "-i", "pipe:0",
+        "-vf", f"fps={sample_fps},{vf_crop}",
+        "-c:v", "png", "-f", "image2pipe", "pipe:1"
+    ]
 
-# 4) SRT 저장
-def to_srt_time(t):
-    ms = int((t - int(t)) * 1000)
-    return time.strftime("%H:%M:%S", time.gmtime(int(t))) + f",{ms:03d}"
+    proc_detect = subprocess.Popen(cmd_detect, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    out_bytes, _ = proc_detect.communicate(input=video_bytes)
 
-with open("output.srt", "w", encoding="utf-8") as f:
-    for i, seg in enumerate(merged, 1):
-        f.write(f"{i}\n")
-        f.write(f"{to_srt_time(seg['start'])} --> {to_srt_time(seg['end']+0.5)}\n")
-        f.write(seg["text"] + "\n\n")
+    # FFmpeg 스트림을 개별 PNG 프레임으로 분리
+    png_sig = b"\x89PNG\r\n\x1a\n"
+    roi_frames = out_bytes.split(png_sig)[1:] # 첫 분리 결과는 비어있으므로 제외
 
-with open("raw_results.json", "w", encoding="utf-8") as f:
-    json.dump(results, f, ensure_ascii=False, indent=2)
+    unique_timestamps = []
+    last_hash = None
+
+    for i, frame_data in enumerate(roi_frames):
+        current_time = i / sample_fps
+        
+        try:
+            # 해시 비교로 시각적 중복 제거
+            frame_stream = BytesIO(png_sig + frame_data)
+            current_hash = imagehash.phash(Image.open(frame_stream))
+            
+            if last_hash is None or (current_hash - last_hash) > hash_threshold:
+                unique_timestamps.append(current_time)
+                last_hash = current_hash
+        except Exception:
+            # 손상된 프레임 등 예외 처리
+            continue
+
+    print(f"✅ 총 {len(unique_timestamps)}개의 의미 있는 변화 지점을 찾았습니다.")
+
+    # 2단계: 감지된 시점의 '전체' 프레임 추출
+    if not unique_timestamps:
+        return []
+
+    print(f"\n🖼️ 2단계: {len(unique_timestamps)}개의 최종 프레임 추출 중...")
+    
+    final_frames = []
+    for t in unique_timestamps:
+        cmd_extract = [
+            "ffmpeg", "-hide_banner", "-loglevel", "error", 
+            "-ss", str(t), "-i", "pipe:0", "-vframes", "1",
+            "-c:v", "png", "-f", "image2pipe", "pipe:1"
+        ]
+        proc_extract = subprocess.Popen(cmd_extract, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        frame_bytes, _ = proc_extract.communicate(input=video_bytes)
+        
+        if frame_bytes:
+            final_frames.append((t, BytesIO(frame_bytes)))
+
+    return final_frames

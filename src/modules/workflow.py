@@ -7,6 +7,7 @@ from src.modules.models.stt import get_reel_transcription
 from src.modules.models.llm import get_response
 
 
+# TODO: 릴스/사진 게시물 파이프라인 각각 구현해야 함
 def process_reel(reel_url: str):
     """
     인스타그램 릴스 URL을 입력받아 모든 처리 파이프라인을 실행하고 최종 결과를 반환합니다.
