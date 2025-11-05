@@ -1,6 +1,7 @@
 """src.modules.video.py
 본문 X, 오디오 X, 영상에만 정보가 담긴 릴스 분석 기능을 위한 모듈입니다.
 다운로드 된 릴스 영상에서 유의미한 프레임을 추출합니다. 
+
 """
 import subprocess
 from io import BytesIO
@@ -9,15 +10,70 @@ from PIL import Image
 import imagehash
 
 
+def get_video_dimensions(reel_url: str) -> tuple[int, int]:
+    """
+    ffprobe를 사용하여 비디오의 너비와 높이를 반환하고, 실패 시 상세 오류를 출력합니다.
+
+    Args: 
+        
+    Return: 
+    """
+    
+    print("...영상 크기 분석 시도 중...")
+    cmd = [
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", reel_url 
+    ]
+    try:
+        result = subprocess.check_output(cmd, stderr=subprocess.PIPE).decode('utf-8').strip()
+        w, h = map(int, result.split('x'))
+        return w, h
+    
+    # --- 핵심 수정 부분 ---
+    except FileNotFoundError:
+        print("❌ 심각한 오류: 'FileNotFoundError' 발생.")
+        print("   파이썬이 'ffprobe.exe' 파일을 찾지 못했습니다. ffmpeg은 찾았지만 ffprobe는 못 찾는 경우입니다.")
+        return None, None
+    except subprocess.CalledProcessError as e:
+        print("❌ 심각한 오류: 'CalledProcessError' 발생.")
+        print(f"   ffprobe가 실행은 되었지만, 오류를 내며 종료되었습니다 (오류 코드: {e.returncode}).")
+        print(f"   ffprobe 오류 메시지: {e.stderr.decode('utf-8')}")
+        return None, None
+    except Exception as e:
+        print(f"❌ 심각한 오류: 예상치 못한 오류 발생 - {type(e).__name__}")
+        print(f"   오류 내용: {e}")
+        return None, None
+
+
+def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
+    """
+    비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
+
+    Args:
+        video_width (int): 비디오 너비
+        video_heigth (int): 비디오 높이
+        y_start_percent (float): ROI 시작 Y좌표 (비율)
+        height_percent (float): ROI 시작 높이 (비율)
+    
+    Returns: 
+        tuple[int, int, int, int]: (x, y, w, h)
+    """
+    roi_x = 0
+    roi_y = int(video_height * y_start_percent)
+    roi_w = video_width
+    roi_h = int(video_height * height_percent)
+
+    return (roi_x, roi_y, roi_w, roi_h)
+
 def extract_unique_subtitle_frames(
     video_stream: BytesIO,
     roi_rect: Tuple[int, int, int, int],
     sample_fps: int = 2,
     hash_threshold: int = 5
 ) -> List[Tuple[float, BytesIO]]:
+    
     """
-    관심 영역(ROI)의 시각적 변화를 감지하여 자막이 변경된 것으로 추정되는
-    고유한 전체 프레임을 추출합니다.
+    관심 영역(ROI)의 시각적 변화를 감지하여 자막이 변경된 것으로 추정되는 전체 프레임을 추출합니다.
 
     Args:
         video_stream: 동영상 데이터 스트림.
