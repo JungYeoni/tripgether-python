@@ -1,11 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2025-10-10T13:01:54Z",
-    "currentVersion": "0.1.7",
+    "lastUpdated": "2025-11-03T07:41:19Z",
+    "currentVersion": "0.1.9",
     "projectType": "python",
-    "totalReleases": 4
+    "totalReleases": 5
   },
   "releases": [
+    {
+      "version": "0.1.9",
+      "project_type": "python",
+      "date": "2025-11-03",
+      "pr_number": 9,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\nAPI 키 인증이 포함된 장소 추출 API 엔드포인트 추가\nInstagram 이미지에서 텍스트 추출 기능 추가\n요청 처리 시간 추적 기능 추가\n영상에서 자막을 생성하는 워크플로우 추가\n\n\n\n개선 사항\n\n콘텐츠 맥락에서 위치 정보 추출 로직 개선\n버전 v0.1.9로 업데이트",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "API 키 인증이 포함된 장소 추출 API 엔드포인트 추가",
+            "Instagram 이미지에서 텍스트 추출 기능 추가",
+            "요청 처리 시간 추적 기능 추가",
+            "영상에서 자막을 생성하는 워크플로우 추가"
+          ]
+        },
+        "개선_사항": {
+          "title": "개선 사항",
+          "items": [
+            "콘텐츠 맥락에서 위치 정보 추출 로직 개선",
+            "버전 v0.1.9로 업데이트"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.7",
       "project_type": "python",
