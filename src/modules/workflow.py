@@ -1,7 +1,7 @@
 """src.workflow.py
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
-from src.modules.preprocess.instagram import get_reel_video
+from src.modules.preprocess.instagram import get_reel_video, get_reel_video_alt, get_reel_video_ytdlp
 from src.modules.preprocess.audio import get_reel_audio
 from src.modules.models.stt import get_reel_transcription
 from src.modules.models.llm import get_response
@@ -25,7 +25,7 @@ def process_reel(reel_url: str):
     """
     try:
         # 1. 비디오/캡션 가져오기
-        video_stream, caption = get_reel_video(reel_url)
+        video_stream, caption = get_reel_video_ytdlp(reel_url)
         if not video_stream:
             print("❌ 비디오 스트림을 가져오지 못했습니다.")
             return None
@@ -74,29 +74,61 @@ def process_reel(reel_url: str):
             hash_threshold=HASH_THRESHOLD
         )
 
-        # 4-4. 비디오 프레임에서 텍스트 추출(OCR)
         print(f"✅ {len(unique_image_frames)}개의 프레임에서 OCR 텍스트 추출 중...")
         ocr_text_list = []
 
-        for timestamp, frame_stream in unique_image_frames:
-            text_from_frame = get_post_text(frame_stream)
-            if text_from_frame:
-                ocr_text_list.append(text_from_frame)
-        
-        # 추출된 모든 텍스트 하나의 문자열로 결합 (공백으로 구분)
-        video_transcription = " ".join(ocr_text_list)
-        print("✅ 비디오 텍스트 추출 완료")
+        for idx, (timestamp, frame_stream) in enumerate(unique_image_frames):
+            try:
+                text_from_frame = get_post_text(frame_stream)
+                
+                # ✅ 반환값 형식 검증 (가장 중요!)
+                if text_from_frame is None:
+                    continue
+                
+                # 딕셔너리 형태면 'text' 키 추출
+                if isinstance(text_from_frame, dict):
+                    text_from_frame = text_from_frame.get('text', '')
+                
+                # 문자열로 변환
+                text_str = str(text_from_frame).strip()
+                
+                if text_str:
+                    ocr_text_list.append(text_str)
+                    print(f"[프레임 {idx}] OCR: {text_str[:30]}...")
+            
+            except Exception as e:
+                print(f"⚠️ 프레임 {idx} OCR 오류: {e}")
+                continue
 
-        # 5. LLM으로 정보 가공
-        result = get_response(caption, transcription, video_transcription)
+        # 텍스트 결합
+        video_transcription = " ".join(ocr_text_list)
+        print(f"✅ OCR 완료: {len(ocr_text_list)}개 프레임, {len(video_transcription)}자")
+
+        # 5. LLM 처리
+        print(f"📝 LLM 처리 중 (caption: {len(caption)}자, STT: {len(transcription)}자, OCR: {len(video_transcription)}자)")
+        
+        # ✅ get_response() 호출 전 모든 입력값 검증
+        result = get_response(
+            caption or "",
+            transcription or "",
+            video_transcription or ""
+        )
+        
         if not result:
             print("❌ LLM 응답을 받지 못했습니다.")
             return None
-        
+        print(result)
+
         return result
 
-    except Exception as e:
-        print(f"❌ 파이프라인 실행 중 예기치 않은 오류가 발생했습니다: {e}")
+    except KeyError as e:
+        print(f"❌ 키 접근 오류: '{e}' 키가 없습니다. (딕셔너리 형식 오류)")
+        import traceback
+        traceback.print_exc()
         return None
-
-
+    
+    except Exception as e:
+        print(f"❌ 파이프라인 오류: {e}")
+        import traceback
+        traceback.print_exc()
+        return None

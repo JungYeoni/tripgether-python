@@ -27,6 +27,8 @@ def get_post_text(image_stream: BytesIO) -> str:
     data = {"model": "ocr"}
     
     response = requests.post(url, headers=headers, files=files, data=data)
+    print("ocr 처리 완료")
+    print(response.json()['text'])
 
     return(response.json()['text'])
  

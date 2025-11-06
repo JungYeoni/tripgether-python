@@ -109,3 +109,167 @@ def get_reel_video(url: str):
     except Exception as e:
         print(f"❌ 예기치 않은 오류가 발생했습니다: {e}")
         return None, ""
+    
+
+import subprocess
+from pathlib import Path
+import tempfile
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def get_reel_video_alt(url: str):
+    """
+    gallery-dl을 사용하여 Instagram Reels를 BytesIO로 다운로드
+    
+    Args:
+        url: 릴스 URL (/reel/ 또는 /p/ 형식)
+    
+    Returns:
+        (video_stream: BytesIO, caption_txt: str)
+    """
+    if "/reel/" not in url and "/p/" not in url:
+        raise ValueError("유효한 릴스(/reel/) 또는 게시물(/p/) URL이 아닙니다.")
+    
+    # shortcode 추출
+    shortcode = url.split("/reel/")[-1].split("/")[0] or \
+               url.split("/p/")[-1].split("/")[0]
+    
+    # 임시 디렉토리에서 다운로드
+    with tempfile.TemporaryDirectory() as tmpdir:
+        try:
+            logger.info(f"[{shortcode}] 1/2 - gallery-dl 다운로드 시작...")
+            
+            # gallery-dl 실행
+            subprocess.run(
+                [
+                    "gallery-dl",
+                    "--destination", tmpdir,
+                    "--write-info-json",  # 메타데이터 저장
+                    url
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=30
+            )
+            
+            logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
+            
+            # 다운로드된 영상 파일 찾기
+            logger.info(f"[{shortcode}] 2/2 - 비디오 메모리 로드 중...")
+            
+            video_files = list(Path(tmpdir).rglob("*.mp4"))
+            if not video_files:
+                logger.error(f"[{shortcode}] 비디오 파일을 찾을 수 없습니다.")
+                return None, ""
+            
+            # 첫 번째 비디오를 BytesIO로 읽기
+            video_path = video_files[0]
+            with open(video_path, "rb") as f:
+                video_stream = BytesIO(f.read())
+            
+            logger.info(f"[{shortcode}] 2/2 - 다운로드 완료 (메모리).")
+            
+            # 캡션 추출
+            caption_txt = ""
+            json_files = list(Path(tmpdir).rglob("*.info.json"))
+            if json_files:
+                try:
+                    with open(json_files[0]) as f:
+                        metadata = json.load(f)
+                        caption_txt = metadata.get("caption", "")
+                        if not caption_txt and "description" in metadata:
+                            caption_txt = metadata["description"]
+                except Exception as e:
+                    logger.warning(f"메타데이터 읽기 실패: {e}")
+            
+            return video_stream, caption_txt
+            
+        except subprocess.CalledProcessError as e:
+            logger.error(f"❌ gallery-dl 오류: {e.stderr}")
+            return None, ""
+        except FileNotFoundError:
+            logger.error("❌ gallery-dl이 설치되지 않았습니다. 'pip install gallery-dl' 실행")
+            return None, ""
+        except Exception as e:
+            logger.error(f"❌ 예기치 않은 오류: {e}")
+            return None, ""
+        
+
+from yt_dlp import YoutubeDL
+
+def get_reel_video_ytdlp(url: str) -> tuple[BytesIO | None, str]:
+    """
+    yt-dlp를 사용하여 Instagram Reels를 BytesIO로 다운로드
+    
+    Args:
+        url: 릴스 URL (/reel/ 또는 /p/ 형식)
+    
+    Returns:
+        (video_stream: BytesIO, caption_txt: str)
+    """
+    if "/reel/" not in url and "/p/" not in url:
+        raise ValueError("유효한 릴스(/reel/) 또는 게시물(/p/) URL이 아닙니다.")
+    
+    # shortcode 추출
+    shortcode = url.split("/reel/")[-1].split("/")[0] or \
+               url.split("/p/")[-1].split("/")[0]
+    
+    caption_txt = ""
+    video_data = None
+    
+    try:
+        logger.info(f"[{shortcode}] 1/2 - yt-dlp 메타데이터 요청 중...")
+        
+        # 임시 저장을 위한 메모리 버퍼
+        video_buffer = BytesIO()
+        
+        ydl_opts = {
+            'format': 'best[ext=mp4]',  # 최고 품질 mp4
+            'quiet': False,
+            'no_warnings': False,
+            'socket_timeout': 30,
+        }
+        
+        with YoutubeDL(ydl_opts) as ydl:
+            logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 중...")
+            
+            # 정보만 먼저 추출
+            info = ydl.extract_info(url, download=False)
+            
+            caption_txt = info.get('description', '')
+            logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
+            
+            logger.info(f"[{shortcode}] 2/2 - 비디오 다운로드 중...")
+            
+            # 실제 다운로드 (메모리 버퍼에)
+            # yt-dlp는 직접 메모리에 다운로드하지 않으므로 requests 사용
+            import requests
+            
+            # 비디오 URL 추출
+            video_url = None
+            if 'url' in info:
+                video_url = info['url']
+            elif 'formats' in info and len(info['formats']) > 0:
+                video_url = info['formats'][-1]['url']
+            
+            if not video_url:
+                logger.error(f"[{shortcode}] 비디오 URL을 찾을 수 없습니다.")
+                return None, caption_txt
+            
+            # 비디오 다운로드
+            response = requests.get(video_url, timeout=30)
+            response.raise_for_status()
+            
+            video_buffer.write(response.content)
+            video_buffer.seek(0)
+            
+            logger.info(f"[{shortcode}] 2/2 - 다운로드 완료 (메모리).")
+            
+            return video_buffer, caption_txt
+        
+    except Exception as e:
+        logger.error(f"❌ yt-dlp 오류: {e}")
+        return None, ""

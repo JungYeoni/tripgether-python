@@ -8,40 +8,62 @@ from io import BytesIO
 from typing import List, Tuple
 from PIL import Image
 import imagehash
+import logging
+
+logger = logging.getLogger(__name__)
 
 
-def get_video_dimensions(reel_url: str) -> tuple[int, int]:
+def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]:
     """
-    ffprobe를 사용하여 비디오의 너비와 높이를 반환하고, 실패 시 상세 오류를 출력합니다.
-
-    Args: 
-        
-    Return: 
-    """
+    ffprobe를 사용하여 BytesIO의 비디오 너비와 높이를 반환합니다.
     
-    print("...영상 크기 분석 시도 중...")
+    Args:
+        video_stream: BytesIO로 저장된 비디오 데이터
+    
+    Returns:
+        (width: int, height: int) 또는 (None, None)
+    """
+    logger.info("영상 크기 분석 시도 중...")
+    
     cmd = [
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", reel_url 
+        "ffprobe", 
+        "-v", "error", 
+        "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", 
+        "-of", "csv=s=x:p=0",
+        "pipe:0"  # stdin에서 읽음
     ]
+    
     try:
-        result = subprocess.check_output(cmd, stderr=subprocess.PIPE).decode('utf-8').strip()
-        w, h = map(int, result.split('x'))
+        # BytesIO 내용을 ffprobe stdin으로 파이프
+        video_stream.seek(0)  # 스트림 처음부터 시작
+        result = subprocess.run(
+            cmd,
+            input=video_stream.read(),  # BytesIO의 바이너리 데이터 전송
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True
+        )
+        
+        output = result.stdout.decode('utf-8').strip()
+        w, h = map(int, output.split('x'))
+        logger.info(f"✅ 영상 크기: {w}x{h}")
         return w, h
     
-    # --- 핵심 수정 부분 ---
     except FileNotFoundError:
-        print("❌ 심각한 오류: 'FileNotFoundError' 발생.")
-        print("   파이썬이 'ffprobe.exe' 파일을 찾지 못했습니다. ffmpeg은 찾았지만 ffprobe는 못 찾는 경우입니다.")
+        logger.error("❌ 심각한 오류: 'FileNotFoundError' 발생.")
+        logger.error("   'ffprobe'를 찾을 수 없습니다. ffmpeg 설치 확인 필요.")
         return None, None
+    
     except subprocess.CalledProcessError as e:
-        print("❌ 심각한 오류: 'CalledProcessError' 발생.")
-        print(f"   ffprobe가 실행은 되었지만, 오류를 내며 종료되었습니다 (오류 코드: {e.returncode}).")
-        print(f"   ffprobe 오류 메시지: {e.stderr.decode('utf-8')}")
+        logger.error("❌ 심각한 오류: 'CalledProcessError' 발생.")
+        logger.error(f"   ffprobe가 오류를 내며 종료 (코드: {e.returncode}).")
+        logger.error(f"   ffprobe 오류: {e.stderr.decode('utf-8')}")
         return None, None
+    
     except Exception as e:
-        print(f"❌ 심각한 오류: 예상치 못한 오류 발생 - {type(e).__name__}")
-        print(f"   오류 내용: {e}")
+        logger.error(f"❌ 심각한 오류: {type(e).__name__} 발생")
+        logger.error(f"   오류 내용: {e}")
         return None, None
 
 
