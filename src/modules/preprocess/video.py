@@ -1,7 +1,6 @@
 """src.modules.video.py
 본문 X, 오디오 X, 영상에만 정보가 담긴 릴스 분석 기능을 위한 모듈입니다.
 다운로드 된 릴스 영상에서 유의미한 프레임을 추출합니다. 
-
 """
 import subprocess
 from io import BytesIO
