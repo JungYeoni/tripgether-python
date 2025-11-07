@@ -1,10 +1,10 @@
 """src.modules.audio.py
-다운로드 된 릴스 영상에서 오디오를 추출합니다.
+다운로드 된 릴스/숏츠 영상에서 오디오를 추출합니다.
 """
 import subprocess
 from io import BytesIO
 
-def get_reel_audio(video_stream: BytesIO) -> BytesIO:
+def get_audio(video_stream: BytesIO) -> BytesIO:
     """
     FFmpeg를 사용해 비디오 파일에서 오디오를 추출하여 WAV 파일로 저장합니다.
 
