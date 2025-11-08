@@ -7,8 +7,13 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.118.0",
     "faster-whisper>=1.2.0",
+    "gallery-dl>=1.30.10",
     "google-genai>=1.39.1",
+    "imagehash>=4.3.2",
     "instaloader>=4.14.2",
+    "pillow>=12.0.0",
     "pydantic-settings>=2.11.0",
+    "scrapfly-sdk>=0.8.23",
     "uvicorn[standard]>=0.37.0",
+    "yt-dlp>=2025.10.22",
 ]

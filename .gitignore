@@ -17,3 +17,6 @@ wheels/
 
 # Temp test files
 test_files/
+
+# VS Code 편집기 설정 파일 무시
+.vscode/
