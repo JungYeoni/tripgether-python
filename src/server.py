@@ -1,6 +1,6 @@
 import time
 from fastapi import FastAPI, Request, HTTPException, Header, Depends
-from src.modules.workflow import process_reel
+from src.modules.workflow import process, process_reel
 from src.modules.schemas import PlaceExtractionRequest, PlaceExtractionResponse
 from src.core.config import settings
 
@@ -68,7 +68,7 @@ def extract_places(
     """
     try:
         # 릴스 처리 파이프라인 실행
-        result = process_reel(request.snsUrl)
+        result = process(request.snsUrl)
 
         if result is None:
             raise HTTPException(
