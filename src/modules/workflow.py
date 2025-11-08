@@ -1,8 +1,8 @@
 """src.workflow.py
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
-from src.modules.preprocess.sns import get_reel_video
-from src.modules.preprocess.sns import get_shorts_video
+from src.modules.preprocess.sns import get_instagram_content
+from src.modules.preprocess.sns import get_youtube_content
 from src.modules.preprocess.audio import get_audio
 from src.modules.models.stt import get_transcription
 from src.modules.models.llm import get_response
@@ -28,7 +28,7 @@ def process_reel(reel_url: str):
     """
     try:
         # 1. 비디오/캡션 가져오기
-        video_stream, caption = get_reel_video(reel_url)
+        video_stream, caption = get_instagram_content(reel_url)
         if not video_stream:
             print("❌ 비디오 스트림을 가져오지 못했습니다.")
             return None
@@ -118,7 +118,7 @@ def process_shorts(shorts_url: str):
 
     try: 
         # 1. 비디오/캡션 가져오기
-        video_stream, caption = get_shorts_video(shorts_url)
+        video_stream, caption = get_youtube_content(shorts_url)
         if not video_stream:
             print("❌ 비디오 스트림을 가져오지 못했습니다.")
             return None

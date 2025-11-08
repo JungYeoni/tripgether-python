@@ -41,7 +41,7 @@ def scrapfly_client_init():
 # =============================================
 # URL 파싱
 # =============================================
-def extract_shorts_id(url: str):
+def extract_youtube_id(url: str):
     """
     유튜브 URL로부터 video_id를 추출합니다.
     /shorts/, /watch?v=, youtu.be 세 가지 패턴을 모두 지원합니다.
@@ -59,7 +59,7 @@ def extract_shorts_id(url: str):
     else:
         raise ValueError("유효한 유튜브 URL이 아닙니다. (/shorts/, /watch/ 형식을 지원합니다)")
 
-def extract_reels_id(url: str):
+def extract_instagram_id(url: str):
     """
     인스타그램 URL로부터 shortcode(ID)를 추출합니다.
     /reel/, /reels/, /p/ 세 가지 패턴을 모두 지원합니다.
@@ -82,7 +82,7 @@ def extract_reels_id(url: str):
 # =============================================
 # SNS 컨텐츠 다운로드
 # =============================================
-def get_reel_video(url: str):
+def get_instagram_content(url: str):
     """
     주어진 Instagram Reels URL로부터 동영상을 다운로드합니다.
     ScrapFly를 사용하여 인스타그램의 차단을 우회합니다.
@@ -177,7 +177,7 @@ def get_reel_video(url: str):
         return None, ""
 
 
-def get_reel_video_alt(url: str):
+def get_instagram_content_alt(url: str):
     """
     gallery-dl을 사용하여 Instagram Reels를 BytesIO로 다운로드
     
@@ -256,7 +256,7 @@ def get_reel_video_alt(url: str):
             return None, ""
         
 
-def get_reel_video_ytdlp(url: str) -> tuple[BytesIO | None, str]:
+def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
     """
     yt-dlp를 사용하여 Instagram Reels를 BytesIO로 다운로드
     
@@ -331,7 +331,7 @@ def get_reel_video_ytdlp(url: str) -> tuple[BytesIO | None, str]:
         return None, ""
 
 
-def get_shorts_video(url: str):
+def get_youtube_content(url: str):
     """
     주어진 Youtube Shorts URL로부터 동영상을 다운로드합니다.
     1. YouTube Data API v3를 사용하여 메타데이터(snippet) 가져오기
@@ -351,7 +351,7 @@ def get_shorts_video(url: str):
 
     try:
         # 1️⃣ video_id 추출
-        video_id = extract_shorts_id(url)
+        video_id = extract_youtube_id(url)
         print(f"[{video_id}] 1/2 - Youtube API 메타데이터 요청 중...")
 
         metadata_url = "https://www.googleapis.com/youtube/v3/videos"
