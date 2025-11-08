@@ -1,8 +1,7 @@
 """src.workflow.py
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
-from src.modules.preprocess.sns import get_instagram_content
-from src.modules.preprocess.sns import get_youtube_content
+from src.modules.preprocess.sns import get_instagram_content, get_youtube_content
 from src.modules.preprocess.audio import get_audio
 from src.modules.models.stt import get_transcription
 from src.modules.models.llm import get_response

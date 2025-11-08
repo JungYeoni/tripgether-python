@@ -103,14 +103,7 @@ def get_instagram_content(url: str):
     print(f"ScrapFly로 릴스 처리 시작: {url}")
 
     try:
-        # TODO: reels 및 reel 둘 다 가능하도록 유연한 슬라이싱
-        if "/reel/" not in url and "/p/" not in url:
-            raise ValueError("유효한 릴스(/reel/) 또는 게시물(/p/) URL이 아닙니다.")
-
-        # /reel/을 /p/로 통일시켜서 shortcode를 쉽게 추출
-        processed_url = url.replace("/reel/", "/p/")
-        shortcode = processed_url.split("/p/")[1].split("/")[0]
-
+        shortcode = extract_instagram_id(url)
 
         # GraphQL 요청에 필요한 변수 페이로드
         variables = {
@@ -187,12 +180,7 @@ def get_instagram_content_alt(url: str):
     Returns:
         (video_stream: BytesIO, caption_txt: str)
     """
-    if "/reel/" not in url and "/p/" not in url:
-        raise ValueError("유효한 릴스(/reel/) 또는 게시물(/p/) URL이 아닙니다.")
-    
-    # shortcode 추출
-    shortcode = url.split("/reel/")[-1].split("/")[0] or \
-               url.split("/p/")[-1].split("/")[0]
+    shortcode = extract_instagram_id(url)
     
     # 임시 디렉토리에서 다운로드
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -266,15 +254,9 @@ def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
     Returns:
         (video_stream: BytesIO, caption_txt: str)
     """
-    if "/reel/" not in url and "/p/" not in url:
-        raise ValueError("유효한 릴스(/reel/) 또는 게시물(/p/) URL이 아닙니다.")
-    
-    # shortcode 추출
-    shortcode = url.split("/reel/")[-1].split("/")[0] or \
-               url.split("/p/")[-1].split("/")[0]
+    shortcode = extract_instagram_id(url)
     
     caption_txt = ""
-    video_data = None
     
     try:
         logger.info(f"[{shortcode}] 1/2 - yt-dlp 메타데이터 요청 중...")
