@@ -36,7 +36,7 @@ def extract_video_id(url: str):
         raise ValueError("유효한 유튜브 URL이 아닙니다.")
 
 
-def get_short_video(url: str):
+def get_shorts_video(url: str):
     """
     주어진 Youtube Shorts URL로부터 동영상을 다운로드합니다.
     1. YouTube Data API v3를 사용하여 메타데이터(snippet) 가져오기

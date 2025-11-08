@@ -5,7 +5,7 @@ from io import BytesIO
 from faster_whisper import WhisperModel
 
 
-def get_reel_transcription(audio_stream: BytesIO) -> str:
+def get_transcription(audio_stream: BytesIO) -> str:
     """
     Faster-Whisper 모델을 사용해 오디오 파일을 텍스트로 변환합니다.
 

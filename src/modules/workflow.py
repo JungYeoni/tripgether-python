@@ -2,6 +2,7 @@
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
 from src.modules.preprocess.instagram import get_reel_video
+from src.modules.preprocess.youtube import get_shorts_video
 from src.modules.preprocess.audio import get_audio
 from src.modules.models.stt import get_transcription
 from src.modules.models.llm import get_response
@@ -9,7 +10,6 @@ from src.modules.models.ocr import get_post_text
 from src.modules.preprocess.video import get_video_dimensions
 from src.modules.preprocess.video import extract_unique_subtitle_frames
 from src.modules.preprocess.video import calculate_roi_coordinates
-from src.modules.preprocess.youtube import get_short_video # 유튜브 로직 추가
 
 
 # TODO: 릴스/사진 게시물 파이프라인 각각 구현해야 함
@@ -118,7 +118,7 @@ def process_shorts(shorts_url: str):
 
     try: 
         # 1. 비디오/캡션 가져오기
-        video_stream, caption = get_short_video(shorts_url)
+        video_stream, caption = get_shorts_video(shorts_url)
         if not video_stream:
             print("❌ 비디오 스트림을 가져오지 못했습니다.")
             return None
