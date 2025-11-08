@@ -1,6 +1,6 @@
 import time
 from fastapi import FastAPI, Request, HTTPException, Header, Depends
-from src.modules.workflow import process, process_reel
+from src.modules.workflow import process_url
 from src.modules.schemas import PlaceExtractionRequest, PlaceExtractionResponse
 from src.core.config import settings
 
