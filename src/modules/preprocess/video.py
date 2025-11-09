@@ -8,7 +8,84 @@ from io import BytesIO
 from typing import List, Tuple
 from PIL import Image
 import imagehash
+import logging
 
+logger = logging.getLogger(__name__)
+
+
+def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]:
+    """
+    ffprobe를 사용하여 BytesIO의 비디오 너비와 높이를 반환합니다.
+    
+    Args:
+        video_stream: BytesIO로 저장된 비디오 데이터
+    
+    Returns:
+        (width: int, height: int) 또는 (None, None)
+    """
+    logger.info("영상 크기 분석 시도 중...")
+    
+    cmd = [
+        "ffprobe", 
+        "-v", "error", 
+        "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", 
+        "-of", "csv=s=x:p=0",
+        "pipe:0"  # stdin에서 읽음
+    ]
+    
+    try:
+        # BytesIO 내용을 ffprobe stdin으로 파이프
+        video_stream.seek(0)  # 스트림 처음부터 시작
+        result = subprocess.run(
+            cmd,
+            input=video_stream.read(),  # BytesIO의 바이너리 데이터 전송
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True
+        )
+        
+        output = result.stdout.decode('utf-8').strip()
+        w, h = map(int, output.split('x'))
+        logger.info(f"✅ 영상 크기: {w}x{h}")
+        return w, h
+    
+    except FileNotFoundError:
+        logger.error("❌ 심각한 오류: 'FileNotFoundError' 발생.")
+        logger.error("   'ffprobe'를 찾을 수 없습니다. ffmpeg 설치 확인 필요.")
+        return None, None
+    
+    except subprocess.CalledProcessError as e:
+        logger.error("❌ 심각한 오류: 'CalledProcessError' 발생.")
+        logger.error(f"   ffprobe가 오류를 내며 종료 (코드: {e.returncode}).")
+        logger.error(f"   ffprobe 오류: {e.stderr.decode('utf-8')}")
+        return None, None
+    
+    except Exception as e:
+        logger.error(f"❌ 심각한 오류: {type(e).__name__} 발생")
+        logger.error(f"   오류 내용: {e}")
+        return None, None
+
+
+def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
+    """
+    비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
+
+    Args:
+        video_width (int): 비디오 너비
+        video_heigth (int): 비디오 높이
+        y_start_percent (float): ROI 시작 Y좌표 (비율)
+        height_percent (float): ROI 시작 높이 (비율)
+    
+    Returns: 
+        tuple[int, int, int, int]: (x, y, w, h)
+    """
+    roi_x = 0
+    roi_y = int(video_height * y_start_percent)
+    roi_w = video_width
+    roi_h = int(video_height * height_percent)
+
+    return (roi_x, roi_y, roi_w, roi_h)
 
 def get_video_dimensions(reel_url: str) -> tuple[int, int]:
     """

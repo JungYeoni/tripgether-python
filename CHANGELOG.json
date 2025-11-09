@@ -1,11 +1,59 @@
 {
   "metadata": {
-    "lastUpdated": "2025-10-10T13:01:54Z",
-    "currentVersion": "0.1.7",
+    "lastUpdated": "2025-11-06T19:52:47Z",
+    "currentVersion": "0.1.9",
     "projectType": "python",
-    "totalReleases": 4
+    "totalReleases": 6
   },
   "releases": [
+    {
+      "version": "0.1.9",
+      "project_type": "python",
+      "date": "2025-11-06",
+      "pr_number": 18,
+      "raw_summary": "Summary by CodeRabbit\n\n\n새로운 기능\n\nInstagram 동영상 다운로드 및 처리 방식 개선\n비디오 OCR 텍스트를 활용한 위치 정보 요약 기능 추가\n자막 영역 기반 프레임 추출 및 분석 기능 추가\n\n\n\n설정 업데이트\n\n새로운 API 키 및 서비스 연동 설정 필드 추가",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "Instagram 동영상 다운로드 및 처리 방식 개선",
+            "비디오 OCR 텍스트를 활용한 위치 정보 요약 기능 추가",
+            "자막 영역 기반 프레임 추출 및 분석 기능 추가"
+          ]
+        },
+        "설정_업데이트": {
+          "title": "설정 업데이트",
+          "items": [
+            "새로운 API 키 및 서비스 연동 설정 필드 추가"
+          ]
+        }
+      }
+    },
+    {
+      "version": "0.1.9",
+      "project_type": "python",
+      "date": "2025-11-03",
+      "pr_number": 9,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\nAPI 키 인증이 포함된 장소 추출 API 엔드포인트 추가\nInstagram 이미지에서 텍스트 추출 기능 추가\n요청 처리 시간 추적 기능 추가\n영상에서 자막을 생성하는 워크플로우 추가\n\n\n\n개선 사항\n\n콘텐츠 맥락에서 위치 정보 추출 로직 개선\n버전 v0.1.9로 업데이트",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "API 키 인증이 포함된 장소 추출 API 엔드포인트 추가",
+            "Instagram 이미지에서 텍스트 추출 기능 추가",
+            "요청 처리 시간 추적 기능 추가",
+            "영상에서 자막을 생성하는 워크플로우 추가"
+          ]
+        },
+        "개선_사항": {
+          "title": "개선 사항",
+          "items": [
+            "콘텐츠 맥락에서 위치 정보 추출 로직 개선",
+            "버전 v0.1.9로 업데이트"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.7",
       "project_type": "python",
