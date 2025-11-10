@@ -29,20 +29,51 @@ class PlaceExtractionDict(TypedDict):
     longitude: float
 
 
+class ExtractedDataDict(TypedDict):
+    """
+    추출된 데이터 스키마
+
+    Snippet
+    """
+    videoStream: bytes
+    captionText: str
+    audioStream: bytes
+    transcriptionText: str
+    ocrText: str
+
+
 class ExtractionState(TypedDict):
     """
     장소 추출 플로우 스키마
 
     Snippet
     {
-      "places": [PlaceExtractionDict, PlaceExtractionDict, ...],
-      "summary": "이 릴스 영상에는 명동 교자, 남산타워 등이 등장합니다.",
-      "tags": ["맛집", "관광지", "서울"]
+        "extractionId": "place-uuid-1",
+        "sourceUrl": "https://www.instagram.com/reel/ABC123/",
+        "siteDomain": "instagram",
+        "fileType": "video",
+        "extractedData": {
+            "videoStream": b'...',
+            "captionText": "여행 중 만난 맛집!",
+            "audioStream": b'...',
+            "transcriptionText": "안녕하세요 여러분...",
+            "ocrText": "특별 할인 행사 중!"
+        },
+        "result": [{
+            "id": "place-uuid-1",
+            "name": "명동 교자",
+            "address": "서울특별시 중구 명동길 29",
+            "description": "칼국수와 만두로 유명한 맛집",
+            "latitude": 37.5635,
+            "longitude": 126.9850
+        }]
     }
     """
+    extractionId: str
     sourceUrl: str
     siteDomain: str
     fileType: str
+    extractedData: ExtractedDataDict
     result: list[PlaceExtractionDict]
     
 
