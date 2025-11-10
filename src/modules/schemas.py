@@ -3,6 +3,7 @@ API 요청/응답에 사용되는 Pydantic 스키마 정의
 """
 from pydantic import BaseModel, Field
 from uuid import UUID
+from typing import Optional  
 
 
 class PlaceExtractionRequest(BaseModel):
@@ -30,10 +31,13 @@ class PlaceExtractionResponse(BaseModel):
     contentId: UUID = Field(..., description="Content UUID")
     status: str = Field(default="ACCEPTED", description="처리 상태")
 
+    # [임시] 추가
+    result: Optional[str] = None 
     class Config:
         json_schema_extra = {
             "example": {
                 "contentId": "550e8400-e29b-41d4-a716-446655440000",
-                "status": "ACCEPTED"
+                "status": "ACCEPTED",
+                "result": "📍위치: 제주시 애월읍... \n💬장소 요약: ... \n✅태그: ..."
             }
         }

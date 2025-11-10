@@ -86,7 +86,7 @@ def process_url(url: str):
         ROI_Y_START_PERCENT = 0.60 # 하단 40% 시작 지점
         ROI_HEIGHT_PERCENT = 0.40 # 높이 40%
         SAMPLE_FPS = 2
-        HASH_THRESHOLD = 5 
+        HASH_THRESHOLD = 10 # 5-> 10으로 값을 올림 
         # --------------------------------------------- 
 
         # 4-2. 관심 영역 설정 (roi_rect 계산)
