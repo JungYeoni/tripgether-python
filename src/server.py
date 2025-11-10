@@ -68,7 +68,7 @@ def extract_places(
     """
     try:
         # 릴스 처리 파이프라인 실행
-        result = process(request.snsUrl)
+        result = process_url(request.snsUrl)
 
         if result is None:
             raise HTTPException(
