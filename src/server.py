@@ -1,7 +1,7 @@
 import time
 from fastapi import FastAPI, Request, HTTPException, Header, Depends
 from src.modules.workflow import process_url, process_pic
-from src.modules.schemas import PlaceExtractionRequest, PlaceExtractionResponse
+from tripgether.src.core.schemas import PlaceExtractionRequest, PlaceExtractionResponse
 from src.core.config import settings
 
 app = FastAPI(

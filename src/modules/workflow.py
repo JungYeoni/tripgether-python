@@ -11,12 +11,13 @@ from src.modules.models.ocr import get_post_text
 from src.modules.preprocess.video import get_video_dimensions
 from src.modules.preprocess.video import extract_unique_subtitle_frames
 from src.modules.preprocess.video import calculate_roi_coordinates
+from src.core.schemas import ExtractionState
 
 
 # =============================================
 # SNS 플랫폼 별 라우팅 함수
 # =============================================
-def sns_router(url: str):
+def sns_router(state: ExtractionState):
     """
     URL을 분석하여 YouTube 또는 Instagram 비디오 ID를 추출합니다.
     
@@ -26,6 +27,7 @@ def sns_router(url: str):
     Raises:
         ValueError: 지원하지 않는 플랫폼이거나 유효하지 않은 URL인 경우
     """
+    url = state.get('sourceUrl')
     parsed = urlparse(url)
     domain = parsed.netloc.lower()
     

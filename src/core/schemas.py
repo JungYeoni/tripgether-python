@@ -7,7 +7,7 @@ from uuid import UUID
 from typing import Optional  
 
 
-class PlaceExtractionResult(TypedDict):
+class PlaceExtractionDict(TypedDict):
     """
     장소 추출 데이터 스키마
 
@@ -27,6 +27,24 @@ class PlaceExtractionResult(TypedDict):
     description: str
     latitude: float
     longitude: float
+
+
+class ExtractionState(TypedDict):
+    """
+    장소 추출 플로우 스키마
+
+    Snippet
+    {
+      "places": [PlaceExtractionDict, PlaceExtractionDict, ...],
+      "summary": "이 릴스 영상에는 명동 교자, 남산타워 등이 등장합니다.",
+      "tags": ["맛집", "관광지", "서울"]
+    }
+    """
+    sourceUrl: str
+    siteDomain: str
+    fileType: str
+    result: list[PlaceExtractionDict]
+    
 
 
 class PlaceExtractionRequest(BaseModel):
