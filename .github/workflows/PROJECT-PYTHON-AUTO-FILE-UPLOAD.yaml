@@ -1,0 +1,236 @@
+# ===================================================================
+# Python FastAPI 환경 파일 자동 업로드 워크플로우
+# ===================================================================
+
+name: PROJECT-PYTHON-AUTO-FILE-UPLOAD
+
+# ===================================================================
+# 📋 필수 GitHub Secrets 설정 가이드
+# ===================================================================
+#
+# ⚠️ 사용하기 전에 반드시 다음 GitHub Secrets를 설정하세요!
+# (저장소 Settings > Secrets and variables > Actions에서 설정)
+#
+# 🔧 필수 Secrets:
+# ┌─────────────────────────────┬────────────────────────────────────┐
+# │ Secret 이름                 │ 설명                               │
+# ├─────────────────────────────┼────────────────────────────────────┤
+# │ ENV                         │ Python .env 파일 전체 내용         │
+# │ SERVER_HOST                 │ 배포 대상 서버 IP/도메인           │
+# │ SERVER_USER                 │ 서버 SSH 접속 사용자명             │
+# │ SERVER_PASSWORD             │ 서버 SSH 접속 비밀번호             │
+# └─────────────────────────────┴────────────────────────────────────┘
+#
+# 🚀 워크플로우 기능:
+# - .env 파일을 서버에 자동 업로드
+# - 최신 파일 + 타임스탬프 백업본 동시 저장
+# - 메타데이터 JSON 파일 자동 생성
+#
+# 📝 사용 방법:
+# 1. 위의 GitHub Secrets 설정
+# 2. 아래 PROJECT_NAME을 실제 프로젝트명으로 변경
+# 3. 워크플로우 활성화: 'on' 섹션의 주석 해제
+#
+# ===================================================================
+
+# ===================================================================
+# 트리거 설정
+# ===================================================================
+on:
+  pull_request_target:
+    types: [closed]  # PR이 닫혔을 때 (merge 포함)
+    branches:
+      - deploy    # deploy 브랜치로의 PR
+      - test 
+  workflow_dispatch:  # 수동 실행 허용
+
+# ===================================================================
+# 환경 변수 설정
+# ===================================================================
+env:
+  # 🔧 프로젝트 설정 - 실제 프로젝트명으로 변경하세요
+  PROJECT_NAME: "tripgether"  # 기본값: tripgether (프로젝트명에 맞게 수정 필요)
+
+jobs:
+  # ===================================================================
+  # 파일 업로드 작업
+  # ===================================================================
+  upload-files:
+    name: 설정 파일 서버 업로드
+    runs-on: ubuntu-latest
+    # PR이 실제로 merge된 경우에만 실행 (닫히기만 한 경우 제외)
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+
+    steps:
+      # 1. 소스코드 체크아웃
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      # 2. PR 작성자 또는 실행자 확인
+      - name: PR 작성자 또는 실행자 확인
+        id: get_actor
+        run: |
+          # 이벤트 타입에 따라 actor 결정
+          if [ "${{ github.event_name }}" = "pull_request_target" ]; then
+            # PR merge 이벤트 - PR 작성자 사용
+            ACTOR="${{ github.event.pull_request.user.login }}"
+            PR_NUMBER="${{ github.event.pull_request.number }}"
+            echo "🔍 PR 작성자: $ACTOR (PR #$PR_NUMBER)"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # 수동 실행 - 워크플로우 실행자 사용
+            ACTOR="${{ github.actor }}"
+            PR_NUMBER="manual"
+            echo "👤 수동 실행자: $ACTOR"
+          else
+            # push 이벤트 (fallback, 하위 호환성)
+            ACTOR="${{ github.actor }}"
+            PR_NUMBER="push"
+            echo "📤 Push 실행자: $ACTOR"
+          fi
+
+          echo "ACTOR=$ACTOR" >> $GITHUB_OUTPUT
+          echo "PR_NUMBER=$PR_NUMBER" >> $GITHUB_OUTPUT
+
+      # 3. 타임스탬프 폴더명 생성
+      - name: 타임스탬프 폴더명 생성
+        run: |
+          # Asia/Seoul 로컬타임 사용
+          export TZ='Asia/Seoul'
+          ACTOR="${{ steps.get_actor.outputs.ACTOR }}"
+          # YYYY-MM-DD_HH-MM-SS_username 형식
+          TIMESTAMP=$(date '+%Y-%m-%d_%H-%M-%S')_$ACTOR
+          echo "TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+          echo "BUILD_DATE=$(date '+%Y-%m-%d %H:%M')" >> $GITHUB_ENV
+          echo "생성된 타임스탬프: $TIMESTAMP"
+
+      # 4. 짧은 커밋 해시 계산
+      - name: 짧은 커밋 해시 계산
+        run: |
+          echo "SHORT_COMMIT_HASH=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_ENV
+          echo "짧은 커밋 해시: $(echo ${{ github.sha }} | cut -c1-7)"
+
+      # 5. 서버에 파일 업로드
+      - name: 서버에 파일 업로드
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: 2022
+          envs: TIMESTAMP,SHORT_COMMIT_HASH,BUILD_DATE
+          script: |
+            set -e
+            
+            echo "🔧 환경변수 설정.."
+            export PW=${{ secrets.SERVER_PASSWORD }}
+            export PROJECT_NAME="${{ env.PROJECT_NAME }}"
+            
+            # 최신 파일 저장 디렉토리 생성
+            echo "📁 메인 디렉토리 생성 중..."
+            echo $PW | sudo -S mkdir -p /volume1/projects/${PROJECT_NAME}/github_secret/ai
+
+            # 타임스탬프 백업 디렉토리 생성
+            echo "📁 타임스탬프 백업 디렉토리 생성 중... ($TIMESTAMP)"
+            echo $PW | sudo -S mkdir -p /volume1/projects/${PROJECT_NAME}/github_secret/ai/$TIMESTAMP
+            
+            # .env 파일 업로드 (최신 + 백업)
+            echo "📤 .env 파일 업로드 중..."
+            cat << 'EOF' | sudo tee /volume1/projects/${PROJECT_NAME}/github_secret/ai/.env > /dev/null
+            ${{ secrets.ENV }}
+            EOF
+            cat << 'EOF' | sudo tee /volume1/projects/${PROJECT_NAME}/github_secret/ai/$TIMESTAMP/.env > /dev/null
+            ${{ secrets.ENV }}
+            EOF
+            echo "✅ .env 파일 업로드 완료"
+            
+            # 메타데이터 JSON 파일 생성 및 업로드
+            echo "📝 메타데이터 JSON 파일 생성 중..."
+            cat << EOF | sudo tee /volume1/projects/${PROJECT_NAME}/github_secret/ai/$TIMESTAMP/cicd-gitignore-file.json > /dev/null
+            {
+              "build_info": {
+                "timestamp": "$TIMESTAMP",
+                "workflow": "설정 파일 관리",
+                "run_id": "${{ github.run_id }}",
+                "run_number": "${{ github.run_number }}",
+                "job": "upload-files",
+                "event": "${{ github.event_name }}",
+                "repository": "${{ github.repository }}",
+                "owner": "${{ github.repository_owner }}",
+                "branch": "${{ github.ref_name }}",
+                "commit_hash": "${{ github.sha }}",
+                "short_hash": "$SHORT_COMMIT_HASH",
+                "commit_url": "https://github.com/${{ github.repository }}/commit/${{ github.sha }}",
+                "actor": "${{ steps.get_actor.outputs.ACTOR }}",
+                "pr_number": "${{ steps.get_actor.outputs.PR_NUMBER }}",
+                "pr_author": "${{ github.event.pull_request.user.login || 'N/A' }}",
+                "merged_by": "${{ github.event.pull_request.merged_by.login || 'N/A' }}",
+                "triggering_actor": "${{ github.triggering_actor }}",
+                "build_date": "$BUILD_DATE",
+                "runner_os": "${{ runner.os }}"
+              },
+              "files": [
+                {
+                  "file_name": ".env",
+                  "file_path": "/",
+                  "last_updated": "$BUILD_DATE",
+                  "source_secret": "ENV"
+                }
+              ],
+              "github_secrets_used": [
+                {
+                  "name": "ENV",
+                  "type": "configuration",
+                  "usage": "Python .env 파일",
+                  "value": "[REDACTED - Contains sensitive data]"
+                },
+                {
+                  "name": "PROJECT_MAIN_PORT",
+                  "type": "configuration",
+                  "usage": "포트 설정용",
+                  "value": "${{ secrets.PROJECT_MAIN_PORT }}"
+                },
+                {
+                  "name": "SERVER_HOST",
+                  "type": "credential",
+                  "usage": "SSH 접속용",
+                  "value": "${{ secrets.SERVER_HOST }}"
+                },
+                {
+                  "name": "SERVER_USER",
+                  "type": "credential",
+                  "usage": "SSH 접속용",
+                  "value": "${{ secrets.SERVER_USER }}"
+                }
+              ]
+            }
+            EOF
+            echo "✅ 메타데이터 JSON 파일 업로드 완료"
+            
+            echo ""
+            echo "✅ 모든 파일 업로드 완료!"
+            echo ""
+            echo "📋 업로드 결과 요약:"
+            echo "  🎯 프로젝트: ${PROJECT_NAME}"
+            echo "  👤 PR 작성자: ${{ steps.get_actor.outputs.ACTOR }}"
+            echo "  🔢 PR 번호: #${{ steps.get_actor.outputs.PR_NUMBER }}"
+            echo "  🌿 브랜치: ${{ github.ref_name }}"
+            echo "  📁 저장 경로: /volume1/projects/${PROJECT_NAME}/github_secret/ai/"
+            echo "  💾 백업 경로: /volume1/projects/${PROJECT_NAME}/github_secret/ai/$TIMESTAMP/"
+            echo "  ⏰ 업로드 시간: $BUILD_DATE"
+            echo "  📊 사용된 Secrets: 5개 (Repository), 1개 (Organization)"
+
+# ===================================================================
+# 사용 예시
+# ===================================================================
+#
+# main 브랜치 Push 시 자동 업로드:
+#
+# on:
+#   push:
+#     branches:
+#       - main
+#   workflow_dispatch:
+#
+# 필요한 Secrets: ENV, SERVER_*
+#
+# ===================================================================
