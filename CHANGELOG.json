@@ -1,11 +1,42 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-06T19:52:47Z",
-    "currentVersion": "0.1.9",
+    "lastUpdated": "2025-11-10T07:37:25Z",
+    "currentVersion": "0.1.16",
     "projectType": "python",
-    "totalReleases": 6
+    "totalReleases": 7
   },
   "releases": [
+    {
+      "version": "0.1.16",
+      "project_type": "python",
+      "date": "2025-11-10",
+      "pr_number": 31,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\nYouTube Shorts 지원 추가\n동영상 OCR 텍스트 기반 위치 정보 요약 기능 추가\n자막 영역 기반 프레임 추출 및 분석 기능 추가\n\n\n\n개선 사항\n\nInstagram 동영상 다운로드 및 처리 방식 개선\n새로운 API 키 및 서비스 연동 설정 필드 추가\n자동화 워크플로우 개선\n\n\n\n설정 업데이트\n\n버전 0.1.16으로 업데이트",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "YouTube Shorts 지원 추가",
+            "동영상 OCR 텍스트 기반 위치 정보 요약 기능 추가",
+            "자막 영역 기반 프레임 추출 및 분석 기능 추가"
+          ]
+        },
+        "개선_사항": {
+          "title": "개선 사항",
+          "items": [
+            "Instagram 동영상 다운로드 및 처리 방식 개선",
+            "새로운 API 키 및 서비스 연동 설정 필드 추가",
+            "자동화 워크플로우 개선"
+          ]
+        },
+        "설정_업데이트": {
+          "title": "설정 업데이트",
+          "items": [
+            "버전 0.1.16으로 업데이트"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.9",
       "project_type": "python",
