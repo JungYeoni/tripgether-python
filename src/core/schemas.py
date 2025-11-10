@@ -2,8 +2,31 @@
 API 요청/응답에 사용되는 Pydantic 스키마 정의
 """
 from pydantic import BaseModel, Field
+from typing import TypedDict
 from uuid import UUID
 from typing import Optional  
+
+
+class PlaceExtractionResult(TypedDict):
+    """
+    장소 추출 데이터 스키마
+
+    Snippet
+    {
+      "id": "place-uuid-1",
+      "name": "명동 교자",
+      "address": "서울특별시 중구 명동길 29",
+      "description": "칼국수와 만두로 유명한 맛집"
+      "latitude": 37.5635,
+      "longitude": 126.9850
+    }
+    """
+    contentId: str
+    name: str
+    address: str
+    description: str
+    latitude: float
+    longitude: float
 
 
 class PlaceExtractionRequest(BaseModel):
