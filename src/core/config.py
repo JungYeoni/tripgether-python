@@ -7,8 +7,9 @@ class Settings(BaseSettings):
     GOOGLE_API_KEY: str
     UPSTAGE_API_KEY:str
     SCRAPFLY_KEY: str
+    AI_SERVER_API_KEY: str
     INSTAGRAM_POST_DOC_ID: str
     INSTAGRAM_APP_ID: str
-    AI_SERVER_API_KEY: str 
+    YOUTUBE_API_KEY: str # Youtube API 추가
     model_config = SettingsConfigDict(env_file=".env")
 settings = Settings()
