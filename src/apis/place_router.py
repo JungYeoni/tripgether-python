@@ -3,7 +3,7 @@
 """
 import logging
 from fastapi import APIRouter, Depends, HTTPException
-from src.models.schemas import PlaceExtractionRequest, PlaceExtractionResponse
+from src.models import PlaceExtractionRequest, PlaceExtractionResponse
 from src.services.workflow import process_url, process_pic
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError

@@ -13,7 +13,7 @@ from src.services.models.ocr import get_post_text
 from src.services.preprocess.video import get_video_dimensions
 from src.services.preprocess.video import extract_unique_subtitle_frames
 from src.services.preprocess.video import calculate_roi_coordinates
-from src.models.schemas import ExtractionState
+from src.models import ExtractionState
 from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
@@ -49,22 +49,22 @@ def sns_router(state: ExtractionState):
         
         path = parsed.path.lower()
 
-        # 📸 /p/ (이미지 게시물)일 때
+        # /p/ (이미지 게시물)일 때
         if "/p/" in path:
-          # 1️⃣ ScrapFly 이미지 우선
+          # ScrapFly 이미지 우선
           stream, caption = get_instagram_image_content(state)
           if stream:
               return stream, caption
   
-          # 2️⃣ gallery-dl 폴백
+          # gallery-dl 폴백
           stream, caption = get_instagram_content_alt(state)
           if stream:
               return stream, caption
   
-          # 3️⃣ yt-dlp 마지막 폴백
+          # yt-dlp 마지막 폴백
           return get_instagram_content_ytdlp(state)
 
-        # 🎬 /reel/, /reels/, /tv/ (영상 게시물)
+        # /reel/, /reels/, /tv/ (영상 게시물)
         elif "/reel/" in path or "/reels/" in path or "/tv/" in path:
             # yt-dlp → gallery-dl 순서
             stream, caption = get_instagram_content_ytdlp(state)

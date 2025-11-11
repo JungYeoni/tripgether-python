@@ -16,7 +16,7 @@ import yt_dlp
 from yt_dlp import YoutubeDL
 from scrapfly import ScrapflyClient, ScrapeConfig
 from src.core.config import settings
-from src.models.schemas import ExtractionState
+from src.models import ExtractionState
 
 import logging
 
@@ -350,7 +350,7 @@ def get_instagram_content_alt(state: ExtractionState) -> tuple[BytesIO | None, s
                 video_path = video_files[0]
                 with open(video_path, "rb") as f:
                     stream = BytesIO(f.read())
-                logger.info(f"[{shortcode}] ✅ 비디오 다운로드 완료 (메모리).")
+                logger.info(f"[{shortcode}] 비디오 다운로드 완료 (메모리).")
                 return stream, caption_txt
 
             # 2) 비디오가 없다면 이미지 탐색 (/p/)
@@ -378,17 +378,17 @@ def get_instagram_content_alt(state: ExtractionState) -> tuple[BytesIO | None, s
             with open(image_files[i], "rb") as f:
                 stream = BytesIO(f.read())
 
-            logger.info(f"[{shortcode}] ✅ 이미지 다운로드 완료 (메모리).")
+            logger.info(f"[{shortcode}] 이미지 다운로드 완료 (메모리).")
             return stream, caption_txt
 
         except subprocess.CalledProcessError as e:
-            logger.error(f"❌ gallery-dl 오류: {e.stderr}")
+            logger.error(f"gallery-dl 오류: {e.stderr}")
             return None, ""
         except FileNotFoundError:
-            logger.error("❌ gallery-dl이 설치되지 않았습니다. 'pip install gallery-dl' 실행")
+            logger.error("gallery-dl이 설치되지 않았습니다. 'pip install gallery-dl' 실행")
             return None, ""
         except Exception as e:
-            logger.error(f"❌ 예기치 않은 오류: {e}")
+            logger.error(f"예기치 않은 오류: {e}")
             return None, ""
 
 
@@ -522,7 +522,7 @@ def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None,
                 if not stream:
                     return None, caption_txt
 
-                logger.info(f"[{shortcode}] ✅ 비디오 다운로드 완료 (메모리).")
+                logger.info(f"[{shortcode}] 비디오 다운로드 완료 (메모리).")
                 return stream, caption_txt
 
             # ===== 2) 포스트(/p): 이미지 처리 =====
@@ -539,7 +539,7 @@ def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None,
                 if not stream:
                     return None, caption_txt
 
-                logger.info(f"[{shortcode}] ✅ 이미지 다운로드 완료 (메모리).")
+                logger.info(f"[{shortcode}] 이미지 다운로드 완료 (메모리).")
                 return stream, caption_txt
 
             # ===== 3) 그 외: 미지원 =====
@@ -547,7 +547,7 @@ def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None,
             return None, caption_txt
 
     except Exception as e:
-        logger.error(f"❌ yt-dlp 오류: {e}")
+        logger.error(f"yt-dlp 오류: {e}")
         return None, ""
 
 
@@ -572,7 +572,7 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     logger.info(f"YouTube 숏츠 처리 시작: {url}")
 
     try:
-        # 1️⃣ video_id 추출
+        # video_id 추출
         video_id = extract_youtube_id(url)
         logger.info(f"[{video_id}] YouTube API 메타데이터 요청 중")
 
@@ -584,7 +584,7 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         }
         caption_txt = ""
 
-        # 2️⃣ Google API 요청
+        # Google API 요청
         r = requests.get(metadata_url, params=params, timeout=10)
         r.raise_for_status()
         data = r.json()
@@ -598,7 +598,7 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
             caption_txt = f"{title}\n\n{description}".strip()
             logger.info(f"[{video_id}] 메타데이터 확보 완료")
 
-        # 3️⃣ yt-dlp 다운로드 (임시파일 사용)
+        # yt-dlp 다운로드 (임시파일 사용)
         logger.info(f"[{video_id}] yt-dlp 다운로드 중")
 
         temp_path = tempfile.mktemp(suffix=".mp4")
@@ -615,7 +615,7 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             ydl.download([url])
 
-        # 4️⃣ 파일 읽기 → 메모리 로드
+        # 파일 읽기 → 메모리 로드
         with open(temp_path, "rb") as f:
             video_bytes = f.read()
 

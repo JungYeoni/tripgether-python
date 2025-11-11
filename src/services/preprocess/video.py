@@ -47,22 +47,22 @@ def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]
         
         output = result.stdout.decode('utf-8').strip()
         w, h = map(int, output.split('x'))
-        logger.info(f"✅ 영상 크기: {w}x{h}")
+        logger.info(f"영상 크기: {w}x{h}")
         return w, h
     
     except FileNotFoundError:
-        logger.error("❌ 심각한 오류: 'FileNotFoundError' 발생.")
+        logger.error("심각한 오류: 'FileNotFoundError' 발생.")
         logger.error("   'ffprobe'를 찾을 수 없습니다. ffmpeg 설치 확인 필요.")
         return None, None
     
     except subprocess.CalledProcessError as e:
-        logger.error("❌ 심각한 오류: 'CalledProcessError' 발생.")
+        logger.error("심각한 오류: 'CalledProcessError' 발생.")
         logger.error(f"   ffprobe가 오류를 내며 종료 (코드: {e.returncode}).")
         logger.error(f"   ffprobe 오류: {e.stderr.decode('utf-8')}")
         return None, None
     
     except Exception as e:
-        logger.error(f"❌ 심각한 오류: {type(e).__name__} 발생")
+        logger.error(f"심각한 오류: {type(e).__name__} 발생")
         logger.error(f"   오류 내용: {e}")
         return None, None
 
