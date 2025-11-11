@@ -2,6 +2,7 @@
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
 from urllib.parse import urlparse
+from io import BytesIO
 
 from src.modules.preprocess.sns import get_instagram_content, get_youtube_content, get_instagram_content_ytdlp, get_instagram_image_content,get_instagram_content_alt
 from src.modules.preprocess.audio import get_audio
@@ -11,12 +12,13 @@ from src.modules.models.ocr import get_post_text
 from src.modules.preprocess.video import get_video_dimensions
 from src.modules.preprocess.video import extract_unique_subtitle_frames
 from src.modules.preprocess.video import calculate_roi_coordinates
+from src.core.schemas import ExtractionState
 
 
 # =============================================
 # SNS 플랫폼 별 라우팅 함수
 # =============================================
-def sns_router(url: str):
+def sns_router(state: ExtractionState):
     """
     URL을 분석하여 YouTube 또는 Instagram 비디오 ID를 추출합니다.
     
@@ -26,52 +28,55 @@ def sns_router(url: str):
     Raises:
         ValueError: 지원하지 않는 플랫폼이거나 유효하지 않은 URL인 경우
     """
+    url = state.get('sourceUrl')
     parsed = urlparse(url)
     domain = parsed.netloc.lower()
     
     # YouTube 체크
     if 'youtube.com' in domain or 'youtu.be' in domain:
         print("유투브 감지됨")
-        return get_youtube_content(url)
+        state.update({'siteDomain': 'youtube'})
+        return get_youtube_content(state)
     
     # Instagram 체크
     elif 'instagram.com' in domain:
-      print("인스타그램 감지됨")
-      path = parsed.path.lower()
+        print("인스타그램 감지됨")
+        state.update({'siteDomain': 'instagram'})
+        
+        path = parsed.path.lower()
 
-    # 📸 /p/ (이미지 게시물)일 때
-      if "/p/" in path:
-        # 1️⃣ ScrapFly 이미지 우선
-        stream, caption = get_instagram_image_content(url)
-        if stream:
-            return stream, caption
+        # 📸 /p/ (이미지 게시물)일 때
+        if "/p/" in path:
+          # 1️⃣ ScrapFly 이미지 우선
+          stream, caption = get_instagram_image_content(state)
+          if stream:
+              return stream, caption
+  
+          # 2️⃣ gallery-dl 폴백
+          stream, caption = get_instagram_content_alt(state)
+          if stream:
+              return stream, caption
+  
+          # 3️⃣ yt-dlp 마지막 폴백
+          return get_instagram_content_ytdlp(state)
 
-        # 2️⃣ gallery-dl 폴백
-        stream, caption = get_instagram_content_alt(url)
-        if stream:
-            return stream, caption
-
-        # 3️⃣ yt-dlp 마지막 폴백
-        return get_instagram_content_ytdlp(url)
-
-    # 🎬 /reel/, /reels/, /tv/ (영상 게시물)
-    elif "/reel/" in path or "/reels/" in path or "/tv/" in path:
-        # yt-dlp → gallery-dl 순서
-        stream, caption = get_instagram_content_ytdlp(url)
-        if stream:
-            return stream, caption
-        return get_instagram_content_alt(url)
+        # 🎬 /reel/, /reels/, /tv/ (영상 게시물)
+        elif "/reel/" in path or "/reels/" in path or "/tv/" in path:
+            # yt-dlp → gallery-dl 순서
+            stream, caption = get_instagram_content_ytdlp(state)
+            if stream:
+                return stream, caption
+            return get_instagram_content_alt(state)
 
     # 그 외
     else:
         raise ValueError(f"지원하지 않는 Instagram URL 형식: {path}")
 
-    
 
 # =============================================
 # 메인 처리 파이프라인 함수
 # =============================================
-def process_url(url: str):
+def process_url(state: ExtractionState):
     """
     인스타그램 릴스 URL을 입력받아 모든 처리 파이프라인을 실행하고 최종 결과를 반환합니다.
     모든 단계에서 예외 처리를 수행하여 안정성을 확보합니다.
@@ -84,19 +89,28 @@ def process_url(url: str):
     """
     try:
         # 1. 비디오/캡션 가져오기
-        video_stream, caption = sns_router(url)
+        video_stream, caption = sns_router(state)
         if not video_stream:
             print("❌ 비디오 스트림을 가져오지 못했습니다.")
             return None
+        state.update({'extractedData': {'videoStream': video_stream, 'captionText': caption}})
+        print("✅ 비디오 및 캡션 스트림 획득 완료")
 
         # 2. 오디오 추출하기
         audio_stream = get_audio(video_stream)
         if not audio_stream:
             print("❌ 오디오 스트림을 추출하지 못했습니다.")
             return None
+        state.update({'extractedData': {'audioStream': audio_stream}})
+        print("✅ 오디오 스트림 추출 완료")
 
         # 3. 음성 텍스트 변환 (STT)
         transcription = get_transcription(audio_stream)
+        if not transcription:
+            print("❌ 음성 텍스트 변환에 실패했습니다.")
+            return None
+        state.update({'extractedData': {'transcriptionText': transcription}})
+        print("✅ 음성 텍스트 변환 완료")
 
         # 비디오 스트림 처음으로 되돌림
         # video_stream.seek(0) <- 삭제 (get_video_dimensions에서 진행)
@@ -111,7 +125,7 @@ def process_url(url: str):
         ROI_Y_START_PERCENT = 0.60 # 하단 40% 시작 지점
         ROI_HEIGHT_PERCENT = 0.40 # 높이 40%
         SAMPLE_FPS = 2
-        HASH_THRESHOLD = 5 
+        HASH_THRESHOLD = 10 # 5-> 10으로 값을 올림 
         # --------------------------------------------- 
 
         # 4-2. 관심 영역 설정 (roi_rect 계산)

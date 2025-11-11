@@ -16,6 +16,8 @@ import yt_dlp
 from yt_dlp import YoutubeDL
 from scrapfly import ScrapflyClient, ScrapeConfig
 from src.core.config import settings
+from src.core.schemas import ExtractionState
+
 import logging
 
 logger = logging.getLogger(__name__)
@@ -41,12 +43,16 @@ def scrapfly_client_init():
 # =============================================
 # URL 파싱
 # =============================================
-def extract_youtube_id(url: str):
+def extract_youtube_id(state: ExtractionState):
     """
     유튜브 URL로부터 video_id를 추출합니다.
     /shorts/, /watch?v=, youtu.be 세 가지 패턴을 모두 지원합니다.
     """
+    url = state.get('sourceUrl')
     parsed = urlparse(url)
+
+    # Youtube는 무조건 비디오
+    state.update({'fileType': 'video'})
 
     # /shorts/ 패턴
     if "shorts" in parsed.path:
@@ -59,21 +65,29 @@ def extract_youtube_id(url: str):
     else:
         raise ValueError("유효한 유튜브 URL이 아닙니다. (/shorts/, /watch/ 형식을 지원합니다)")
 
-def extract_instagram_id(url: str):
+def extract_instagram_id(state: ExtractionState):
     """
     인스타그램 URL로부터 shortcode(ID)를 추출합니다.
     /reel/, /reels/, /p/ 세 가지 패턴을 모두 지원합니다.
     """
+    url = state.get('sourceUrl')
     parsed = urlparse(url)
     
     # /reel/ 패턴
     if "/reel/" in parsed.path:
+        state.update({'fileType': 'video'})
         return parsed.path.split("/reel/")[1].split("/")[0].split("?")[0]
     # /reels/ 패턴
     elif "/reels/" in parsed.path:
+        state.update({'fileType': 'video'})
+        return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
+    # /tv/ 패턴 (영상 게시물)
+    elif "/tv/" in parsed.path:
+        state.update({'fileType': 'video'})
         return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
     # /p/ 패턴 (게시물/캐러셀)
     elif "/p/" in parsed.path:
+        state.update({'fileType': 'image'})
         return parsed.path.split("/p/")[1].split("/")[0].split("?")[0]
     else:
         raise ValueError("유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)")
@@ -82,7 +96,7 @@ def extract_instagram_id(url: str):
 # =============================================
 # SNS 컨텐츠 다운로드
 # =============================================
-def get_instagram_content(url: str):
+def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     주어진 Instagram Reels URL로부터 동영상을 다운로드합니다.
     ScrapFly를 사용하여 인스타그램의 차단을 우회합니다.
@@ -94,6 +108,8 @@ def get_instagram_content(url: str):
         - video_stream(BytesIO): 릴스 영상 인메모리 바이너리 파일
         - caption_txt(str): 릴스 본문 캡션 문자열
     """
+    url = state.get('sourceUrl')
+
     client = scrapfly_client_init()
 
     if not client:
@@ -169,16 +185,17 @@ def get_instagram_content(url: str):
         print(f"❌ 예기치 않은 오류가 발생했습니다: {e}")
         return None, ""
     
-##이미지 전용 다운로드 함수 추가
 
-def get_instagram_image_content(url: str):
+#NOTE: 이미지 전용 다운로드 함수 추가
+def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     Instagram 이미지(/p/) 게시물에서 '단일' 이미지를 BytesIO로 반환.
     - 캐러셀은 ?img_index=K(1-based) 지원, 없으면 첫 장(1)
     - ScrapFly GraphQL로 display_url/sidecar를 추출
     Returns: (image_stream: BytesIO | None, caption_txt: str)
     """
-    from urllib.parse import urlparse, parse_qs
+    url = state.get('sourceUrl')
+
     client = scrapfly_client_init()
     if not client:
         print("❌ ScrapFly 클라이언트 초기화 실패")
@@ -272,181 +289,7 @@ def get_instagram_image_content(url: str):
         return None, ""
 
 
-# def get_instagram_image_content(url: str):
-#     """
-#     Instagram 이미지(/p/) 게시물에서 원본 이미지를 다운로드합니다.
-#     ScrapFly를 사용하여 GraphQL 응답으로부터 이미지 URL을 추출합니다.
-
-#     Args:
-#         - url(str): 이미지 게시물 URL (/p/)
-
-#     Returns:
-#         - image_stream (BytesIO or list[BytesIO]): 이미지 파일(들)
-#         - caption_txt (str): 게시물 본문 텍스트
-#     """
-#     client = scrapfly_client_init()
-#     if not client:
-#         print("❌ ScrapFly 클라이언트 초기화 실패")
-#         return None, ""
-
-#     print(f"📷 ScrapFly로 이미지 처리 시작: {url}")
-
-#     try:
-#         shortcode = extract_instagram_id(url)
-
-#         variables = {
-#             'shortcode': shortcode,
-#             'fetch_tagged_user_count': None,
-#             'hoisted_comment_id': None,
-#             'hoisted_reply_id': None
-#         }
-
-#         body = f"variables={quote(json.dumps(variables, separators=(',', ':')))}&doc_id={settings.INSTAGRAM_POST_DOC_ID}"
-
-#         result = client.scrape(ScrapeConfig(
-#             url="https://www.instagram.com/graphql/query",
-#             method="POST",
-#             body=body,
-#             headers={
-#                 "content-type": "application/x-www-form-urlencoded",
-#                 "x-ig-app-id": settings.INSTAGRAM_APP_ID,
-#                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-#             },
-#             asp=True,
-#             country="US",
-#             timeout=15.0
-#         ))
-
-#         data = json.loads(result.content)
-#         if "data" not in data or "xdt_shortcode_media" not in data["data"]:
-#             print("❌ 오류: GraphQL 응답에 이미지 데이터가 없습니다.")
-#             return None, ""
-
-#         media_data = data["data"]["xdt_shortcode_media"]
-
-#         # 본문 캡션
-#         caption_txt = ""
-#         edges = media_data.get("edge_media_to_caption", {}).get("edges", [])
-#         if edges:
-#             caption_txt = edges[0]["node"].get("text", "")
-
-#         # 비디오면 제외
-#         if media_data.get("is_video"):
-#             print(f"⚠️ [{shortcode}] 이 게시물은 비디오입니다. 영상 처리 함수로 보내야 합니다.")
-#             return None, caption_txt
-
-#         # 단일 이미지 또는 캐러셀 처리
-#         image_urls = []
-#         sidecar = media_data.get("edge_sidecar_to_children", {})
-#         if sidecar and sidecar.get("edges"):
-#             for edge in sidecar["edges"]:
-#                 node = edge.get("node", {})
-#                 url_candidate = node.get("display_url") or node.get("thumbnail_src")
-#                 if url_candidate:
-#                     image_urls.append(url_candidate)
-#         else:
-#             # 단일 이미지
-#             url_candidate = media_data.get("display_url") or media_data.get("thumbnail_src")
-#             if url_candidate:
-#                 image_urls.append(url_candidate)
-
-#         if not image_urls:
-#             print(f"❌ [{shortcode}] 이미지 URL을 찾지 못했습니다.")
-#             return None, caption_txt
-
-#         print(f"[{shortcode}] {len(image_urls)}개의 이미지 URL 확보 완료.")
-
-#         # 이미지 다운로드
-#         streams = []
-#         for i, img_url in enumerate(image_urls, start=1):
-#             r = requests.get(img_url, timeout=15)
-#             r.raise_for_status()
-#             streams.append(BytesIO(r.content))
-#             print(f"[{shortcode}] ✅ {i}/{len(image_urls)} 이미지 다운로드 완료")
-
-#         # 단일 이미지면 BytesIO 하나만 반환
-#         return (streams[0] if len(streams) == 1 else streams), caption_txt
-
-#     except Exception as e:
-#         print(f"❌ 예기치 않은 오류: {e}")
-#         return None, ""
-
-
-
-# def get_instagram_content_alt(url: str):
-#     """
-#     gallery-dl을 사용하여 Instagram Reels를 BytesIO로 다운로드
-    
-#     Args:
-#         url: 릴스 URL (/reel/ 또는 /p/ 형식)
-    
-#     Returns:
-#         (video_stream: BytesIO, caption_txt: str)
-#     """
-#     shortcode = extract_instagram_id(url)
-    
-#     # 임시 디렉토리에서 다운로드
-#     with tempfile.TemporaryDirectory() as tmpdir:
-#         try:
-#             logger.info(f"[{shortcode}] 1/2 - gallery-dl 다운로드 시작...")
-            
-#             # gallery-dl 실행
-#             subprocess.run(
-#                 [
-#                     "gallery-dl",
-#                     "--destination", tmpdir,
-#                     "--write-info-json",  # 메타데이터 저장
-#                     url
-#                 ],
-#                 capture_output=True,
-#                 text=True,
-#                 check=True,
-#                 timeout=30
-#             )
-            
-#             logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
-            
-#             # 다운로드된 영상 파일 찾기
-#             logger.info(f"[{shortcode}] 2/2 - 비디오 메모리 로드 중...")
-            
-#             video_files = list(Path(tmpdir).rglob("*.mp4"))
-#             if not video_files:
-#                 logger.error(f"[{shortcode}] 비디오 파일을 찾을 수 없습니다.")
-#                 return None, ""
-            
-#             # 첫 번째 비디오를 BytesIO로 읽기
-#             video_path = video_files[0]
-#             with open(video_path, "rb") as f:
-#                 video_stream = BytesIO(f.read())
-            
-#             logger.info(f"[{shortcode}] 2/2 - 다운로드 완료 (메모리).")
-            
-#             # 캡션 추출
-#             caption_txt = ""
-#             json_files = list(Path(tmpdir).rglob("*.info.json"))
-#             if json_files:
-#                 try:
-#                     with open(json_files[0]) as f:
-#                         metadata = json.load(f)
-#                         caption_txt = metadata.get("caption", "")
-#                         if not caption_txt and "description" in metadata:
-#                             caption_txt = metadata["description"]
-#                 except Exception as e:
-#                     logger.warning(f"메타데이터 읽기 실패: {e}")
-            
-#             return video_stream, caption_txt
-            
-#         except subprocess.CalledProcessError as e:
-#             logger.error(f"❌ gallery-dl 오류: {e.stderr}")
-#             return None, ""
-#         except FileNotFoundError:
-#             logger.error("❌ gallery-dl이 설치되지 않았습니다. 'pip install gallery-dl' 실행")
-#             return None, ""
-#         except Exception as e:
-#             logger.error(f"❌ 예기치 않은 오류: {e}")
-#             return None, ""
-
-def get_instagram_content_alt(url: str):
+def get_instagram_content_alt(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     gallery-dl을 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
     - 릴스(/reel, /reels) 및 IGTV(/tv): mp4 비디오 반환
@@ -459,7 +302,7 @@ def get_instagram_content_alt(url: str):
     Returns:
         (stream: BytesIO, caption_txt: str)
     """
-    from urllib.parse import urlparse, parse_qs
+    url = state.get('sourceUrl')
 
     def _get_img_index(u: str) -> int | None:
         q = parse_qs(urlparse(u).query)
@@ -550,77 +393,8 @@ def get_instagram_content_alt(url: str):
             logger.error(f"❌ 예기치 않은 오류: {e}")
             return None, ""
 
-        
 
-# def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
-#     """
-#     yt-dlp를 사용하여 Instagram Reels를 BytesIO로 다운로드
-    
-#     Args:
-#         url: 릴스 URL (/reel/ 또는 /p/ 형식)
-    
-#     Returns:
-#         (video_stream: BytesIO, caption_txt: str)
-#     """
-#     shortcode = extract_instagram_id(url)
-    
-#     caption_txt = ""
-    
-#     try:
-#         logger.info(f"[{shortcode}] 1/2 - yt-dlp 메타데이터 요청 중...")
-        
-#         # 임시 저장을 위한 메모리 버퍼
-#         video_buffer = BytesIO()
-        
-#         ydl_opts = {
-#             'format': 'best[ext=mp4]',  # 최고 품질 mp4
-#             'quiet': False,
-#             'no_warnings': False,
-#             'socket_timeout': 30,
-#         }
-        
-#         with YoutubeDL(ydl_opts) as ydl:
-#             logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 중...")
-            
-#             # 정보만 먼저 추출
-#             info = ydl.extract_info(url, download=False)
-            
-#             caption_txt = info.get('description', '')
-#             logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
-            
-#             logger.info(f"[{shortcode}] 2/2 - 비디오 다운로드 중...")
-            
-#             # 실제 다운로드 (메모리 버퍼에)
-#             # yt-dlp는 직접 메모리에 다운로드하지 않으므로 requests 사용
-#             import requests
-            
-#             # 비디오 URL 추출
-#             video_url = None
-#             if 'url' in info:
-#                 video_url = info['url']
-#             elif 'formats' in info and len(info['formats']) > 0:
-#                 video_url = info['formats'][-1]['url']
-            
-#             if not video_url:
-#                 logger.error(f"[{shortcode}] 비디오 URL을 찾을 수 없습니다.")
-#                 return None, caption_txt
-            
-#             # 비디오 다운로드
-#             response = requests.get(video_url, timeout=30)
-#             response.raise_for_status()
-            
-#             video_buffer.write(response.content)
-#             video_buffer.seek(0)
-            
-#             logger.info(f"[{shortcode}] 2/2 - 다운로드 완료 (메모리).")
-            
-#             return video_buffer, caption_txt
-        
-#     except Exception as e:
-#         logger.error(f"❌ yt-dlp 오류: {e}")
-#         return None, ""
-
-def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
+def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     yt-dlp를 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
     - 릴스(/reel, /reels), IGTV(/tv): mp4 비디오 반환
@@ -628,7 +402,7 @@ def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
       (여러 장이면 ?img_index=K를 존중; 없으면 첫 장)
     Returns: (stream: BytesIO | None, caption_txt: str)
     """
-    from urllib.parse import urlparse, parse_qs
+    url = state.get('sourceUrl')
 
     def _media_type(u: str) -> str:
         path = urlparse(u).path.lower()
@@ -780,7 +554,7 @@ def get_instagram_content_ytdlp(url: str) -> tuple[BytesIO | None, str]:
 
 
 
-def get_youtube_content(url: str):
+def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     주어진 Youtube Shorts URL로부터 동영상을 다운로드합니다.
     1. YouTube Data API v3를 사용하여 메타데이터(snippet) 가져오기
@@ -796,6 +570,7 @@ def get_youtube_content(url: str):
         video_stream (BytesIO): 숏츠 영상 (메모리 내 mp4)
         caption_txt (str): 제목 + 설명 텍스트
     """
+    url = state.get('sourceUrl')
     print(f"🎬 Youtube 숏츠 처리 시작: {url}")
 
     try:

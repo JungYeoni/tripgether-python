@@ -1,7 +1,7 @@
 import time
 from fastapi import FastAPI, Request, HTTPException, Header, Depends
 from src.modules.workflow import process_url, process_pic
-from src.modules.schemas import PlaceExtractionRequest, PlaceExtractionResponse
+from tripgether.src.core.schemas import PlaceExtractionRequest, PlaceExtractionResponse
 from src.core.config import settings
 
 app = FastAPI(
@@ -45,7 +45,8 @@ async def verify_api_key(x_api_key: str = Header(..., alias="X-API-Key")):
     return x_api_key
 
 
-@app.post("/api/extract-places", response_model=PlaceExtractionResponse, status_code=202)
+# [임시] status_code = 202 -> 200 ok로 변경 
+@app.post("/api/extract-places", response_model=PlaceExtractionResponse, status_code=200)
 def extract_places(
     request: PlaceExtractionRequest,
     api_key: str = Depends(verify_api_key)
@@ -68,7 +69,7 @@ def extract_places(
     """
     try:
         # 릴스 처리 파이프라인 실행
-        result = process(request.snsUrl)
+        result = process_url(request.snsUrl)
 
         if result is None:
             raise HTTPException(
@@ -79,7 +80,8 @@ def extract_places(
         # 202 Accepted 응답 반환
         return PlaceExtractionResponse(
             contentId=request.contentId,
-            status="ACCEPTED"
+            status="ACCEPTED",
+            result = result
         )
 
     except HTTPException:
