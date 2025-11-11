@@ -28,10 +28,10 @@ jobs:
           token: ${{ secrets._GITHUB_PAT_TOKEN }}
           
           # 브랜치 접두사
-          branch_prefix: "feat/"
+          branch_prefix: ""
           
           # 브랜치명 최대 길이
-          max_branch_length: 100
+          max_branch_length: 300
           
           # 커밋 메시지 템플릿
           commit_template: "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"
