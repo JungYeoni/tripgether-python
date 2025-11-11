@@ -1,7 +1,8 @@
 import time
 from fastapi import FastAPI, Request, HTTPException, Header, Depends
 from src.modules.workflow import process_url, process_pic
-from src.core.schemas import PlaceExtractionRequest, PlaceExtractionResponse # 로컬에서의 작동 때문에 수정함. 
+from src.modules.models.llm import get_response 
+from src.core.schemas import PlaceExtractionRequest, PlaceExtractionResponse,  LLMPlaceExtractionRequest, LLMPlaceExtractionResponse
 from src.core.config import settings
 
 app = FastAPI(
@@ -43,6 +44,36 @@ async def verify_api_key(x_api_key: str = Header(..., alias="X-API-Key")):
             detail="Unauthorized: Invalid API Key"
         )
     return x_api_key
+
+
+@app.post(
+    "/api/llm-place-extract",
+    response_model=LLMPlaceExtractionResponse,
+    status_code=200
+)
+def llm_place_extract(
+    request: LLMPlaceExtractionRequest,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    SNS 콘텐츠 텍스트 기반 LLM 장소 정보 추출 전용 엔드포인트
+    """
+    try:
+        result = get_response(
+            caption=request.caption,
+            transcription=request.transcription,
+            ocr_data=request.ocr_data
+        )
+        return {
+            "model": "gemini-2.5-flash",
+            "promptVersion": "v1.0",
+            "result": result["result"]
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"LLM 엔드포인트 처리 중 오류 발생: {str(e)}"
+        )
 
 
 # [임시] status_code = 202 -> 200 ok로 변경 
@@ -91,7 +122,8 @@ def extract_places(
             status_code=500,
             detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
         )
-        
+
+    
 #이미지 url        
 @app.post("/api/extract-places-pic", response_model=PlaceExtractionResponse, status_code=202)
 def extract_places(
