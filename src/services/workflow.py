@@ -7,9 +7,9 @@ from io import BytesIO
 
 from src.services.preprocess.sns import get_instagram_content, get_youtube_content, get_instagram_content_ytdlp, get_instagram_image_content,get_instagram_content_alt
 from src.services.preprocess.audio import get_audio
-from src.services.models.stt import get_transcription
-from src.services.models.llm import get_response
-from src.services.models.ocr import get_post_text
+from src.services.stt import get_transcription
+from src.services.llm import get_response
+from src.services.ocr import get_post_text
 from src.services.preprocess.video import get_video_dimensions
 from src.services.preprocess.video import extract_unique_subtitle_frames
 from src.services.preprocess.video import calculate_roi_coordinates
@@ -177,14 +177,14 @@ def process_url(state: ExtractionState):
         raise CustomError(f"파이프라인 처리 실패: {str(e)}")
 
 
-def process_pic(url: str):
+def process_pic(state: ExtractionState):
     """
     인스타그램 '사진(포스트/캐러셀)' URL을 입력받아
     이미지 OCR 텍스트와 캡션을 LLM에 전달해 장소 정보를 생성합니다.
     """
     try:
         # 1) 이미지/캡션 가져오기 (sns_router는 /p/도 BytesIO로 반환하도록 확장되어 있음)
-        image_stream, caption = sns_router(url)
+        image_stream, caption = sns_router(state)
         if not image_stream:
             raise CustomError("이미지 스트림을 가져오지 못했습니다")
 

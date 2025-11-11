@@ -3,7 +3,7 @@
 """
 import logging
 from fastapi import APIRouter, Depends, HTTPException
-from src.models import PlaceExtractionRequest, PlaceExtractionResponse
+from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
 from src.services.workflow import process_url, process_pic
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError
@@ -37,8 +37,18 @@ def extract_places_video(
     logger.info(f"비디오 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
 
     try:
+        # ExtractionState 생성
+        state: ExtractionState = {
+            'extractionId': str(request.contentId),
+            'sourceUrl': request.snsUrl,
+            'siteDomain': '',
+            'fileType': '',
+            'extractedData': {},
+            'result': []
+        }
+        
         # 릴스 처리 파이프라인 실행
-        result = process_url(request.snsUrl)
+        result = process_url(state)
 
         if result is None:
             raise CustomError("비디오 처리에 실패했습니다")
@@ -89,8 +99,18 @@ def extract_places_image(
     logger.info(f"이미지 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
 
     try:
+        # ExtractionState 생성
+        state: ExtractionState = {
+            'extractionId': str(request.contentId),
+            'sourceUrl': request.snsUrl,
+            'siteDomain': '',
+            'fileType': '',
+            'extractedData': {},
+            'result': []
+        }
+        
         # 이미지 처리 파이프라인 실행
-        result = process_pic(request.snsUrl)
+        result = process_pic(state)
 
         if result is None:
             raise CustomError("이미지 처리에 실패했습니다")
