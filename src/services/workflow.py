@@ -1,18 +1,22 @@
-"""src.workflow.py
+"""src.services.workflow
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
+import logging
 from urllib.parse import urlparse
 from io import BytesIO
 
-from src.modules.preprocess.sns import get_instagram_content, get_youtube_content, get_instagram_content_ytdlp, get_instagram_image_content,get_instagram_content_alt
-from src.modules.preprocess.audio import get_audio
-from src.modules.models.stt import get_transcription
-from src.modules.models.llm import get_response
-from src.modules.models.ocr import get_post_text
-from src.modules.preprocess.video import get_video_dimensions
-from src.modules.preprocess.video import extract_unique_subtitle_frames
-from src.modules.preprocess.video import calculate_roi_coordinates
-from src.core.schemas import ExtractionState
+from src.services.preprocess.sns import get_instagram_content, get_youtube_content, get_instagram_content_ytdlp, get_instagram_image_content,get_instagram_content_alt
+from src.services.preprocess.audio import get_audio
+from src.services.models.stt import get_transcription
+from src.services.models.llm import get_response
+from src.services.models.ocr import get_post_text
+from src.services.preprocess.video import get_video_dimensions
+from src.services.preprocess.video import extract_unique_subtitle_frames
+from src.services.preprocess.video import calculate_roi_coordinates
+from src.models.schemas import ExtractionState
+from src.core.exceptions import CustomError
+
+logger = logging.getLogger(__name__)
 
 
 # =============================================
@@ -34,13 +38,13 @@ def sns_router(state: ExtractionState):
     
     # YouTube 체크
     if 'youtube.com' in domain or 'youtu.be' in domain:
-        print("유투브 감지됨")
+        logger.info("YouTube 플랫폼 감지")
         state.update({'siteDomain': 'youtube'})
         return get_youtube_content(state)
-    
+
     # Instagram 체크
     elif 'instagram.com' in domain:
-        print("인스타그램 감지됨")
+        logger.info("Instagram 플랫폼 감지")
         state.update({'siteDomain': 'instagram'})
         
         path = parsed.path.lower()
@@ -70,7 +74,7 @@ def sns_router(state: ExtractionState):
 
     # 그 외
     else:
-        raise ValueError(f"지원하지 않는 Instagram URL 형식: {path}")
+        raise CustomError(f"지원하지 않는 플랫폼입니다: {domain}")
 
 
 # =============================================
@@ -91,35 +95,31 @@ def process_url(state: ExtractionState):
         # 1. 비디오/캡션 가져오기
         video_stream, caption = sns_router(state)
         if not video_stream:
-            print("❌ 비디오 스트림을 가져오지 못했습니다.")
-            return None
+            raise CustomError("비디오 스트림을 가져오지 못했습니다")
         state.update({'extractedData': {'videoStream': video_stream, 'captionText': caption}})
-        print("✅ 비디오 및 캡션 스트림 획득 완료")
+        logger.info("비디오 및 캡션 스트림 획득 완료")
 
         # 2. 오디오 추출하기
         audio_stream = get_audio(video_stream)
         if not audio_stream:
-            print("❌ 오디오 스트림을 추출하지 못했습니다.")
-            return None
+            raise CustomError("오디오 스트림을 추출하지 못했습니다")
         state.update({'extractedData': {'audioStream': audio_stream}})
-        print("✅ 오디오 스트림 추출 완료")
+        logger.info("오디오 스트림 추출 완료")
 
         # 3. 음성 텍스트 변환 (STT)
         transcription = get_transcription(audio_stream)
         if not transcription:
-            print("❌ 음성 텍스트 변환에 실패했습니다.")
-            return None
+            raise CustomError("음성 텍스트 변환에 실패했습니다")
         state.update({'extractedData': {'transcriptionText': transcription}})
-        print("✅ 음성 텍스트 변환 완료")
+        logger.info("음성 텍스트 변환 완료")
 
         # 비디오 스트림 처음으로 되돌림
         # video_stream.seek(0) <- 삭제 (get_video_dimensions에서 진행)
 
-        # 4-1. ROI 좌표 추출 
+        # 4-1. ROI 좌표 추출
         video_width, video_height = get_video_dimensions(video_stream)
-        if video_width is None: 
-            print("❌ 비디오 크기를 분석하지 못했습니다. (ffprobe 오류)")
-            return None
+        if video_width is None:
+            raise CustomError("비디오 크기를 분석하지 못했습니다 (ffprobe 오류)")
         
         # ----- 설정값은 workflow에서 결정합니다. -----
         ROI_Y_START_PERCENT = 0.60 # 하단 40% 시작 지점
@@ -149,29 +149,32 @@ def process_url(state: ExtractionState):
         )
 
         # 4-4. 비디오 프레임에서 텍스트 추출(OCR)
-        print(f"✅ {len(unique_image_frames)}개의 프레임에서 OCR 텍스트 추출 중...")
+        logger.info(f"{len(unique_image_frames)}개의 프레임에서 OCR 텍스트 추출 중")
         ocr_text_list = []
 
         for timestamp, frame_stream in unique_image_frames:
             text_from_frame = get_post_text(frame_stream)
             if text_from_frame:
                 ocr_text_list.append(text_from_frame)
-        
+
         # 추출된 모든 텍스트 하나의 문자열로 결합 (공백으로 구분)
         video_transcription = " ".join(ocr_text_list)
-        print("✅ 비디오 텍스트 추출 완료")
+        logger.info("비디오 텍스트 추출 완료")
 
         # 5. LLM으로 정보 가공
         result = get_response(caption, transcription, video_transcription)
         if not result:
-            print("❌ LLM 응답을 받지 못했습니다.")
-            return None
-        
+            raise CustomError("LLM 응답을 받지 못했습니다")
+
+        logger.info("장소 추출 파이프라인 완료")
         return result
 
+    except CustomError:
+        raise  # CustomError는 그대로 전달
+
     except Exception as e:
-        print(f"❌ 파이프라인 실행 중 예기치 않은 오류가 발생했습니다: {e}")
-        return None
+        logger.exception(f"파이프라인 실행 중 예기치 않은 오류 발생")
+        raise CustomError(f"파이프라인 처리 실패: {str(e)}")
 
 
 def process_pic(url: str):
@@ -183,8 +186,7 @@ def process_pic(url: str):
         # 1) 이미지/캡션 가져오기 (sns_router는 /p/도 BytesIO로 반환하도록 확장되어 있음)
         image_stream, caption = sns_router(url)
         if not image_stream:
-            print("❌ 이미지 스트림을 가져오지 못했습니다.")
-            return None
+            raise CustomError("이미지 스트림을 가져오지 못했습니다")
 
         # 안전: 혹시 앞에서 읽혔을 수 있으니 스트림 포인터 리셋
         try:
@@ -194,7 +196,7 @@ def process_pic(url: str):
 
         # 2) 이미지 OCR
         image_text = get_post_text(image_stream) or ""
-        print("✅ 이미지 텍스트 추출 완료")
+        logger.info("이미지 텍스트 추출 완료")
 
         # 3) LLM 가공 (영상 파이프라인과 인터페이스 통일: STT 없음 → 빈 문자열로 전달)
         transcription = ""           # 사진은 음성이 없으니 빈 값
@@ -202,11 +204,14 @@ def process_pic(url: str):
 
         result = get_response(caption, transcription, video_transcription)
         if not result:
-            print("❌ LLM 응답을 받지 못했습니다.")
-            return None
+            raise CustomError("LLM 응답을 받지 못했습니다")
 
+        logger.info("이미지 장소 추출 파이프라인 완료")
         return result
 
+    except CustomError:
+        raise  # CustomError는 그대로 전달
+
     except Exception as e:
-        print(f"❌ 파이프라인 실행 중 예기치 않은 오류가 발생했습니다: {e}")
-        return None
+        logger.exception(f"이미지 파이프라인 실행 중 예기치 않은 오류 발생")
+        raise CustomError(f"이미지 처리 실패: {str(e)}")

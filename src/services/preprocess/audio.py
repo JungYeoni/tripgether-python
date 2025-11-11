@@ -2,7 +2,10 @@
 다운로드 된 릴스/숏츠 영상에서 오디오를 추출합니다.
 """
 import subprocess
+import logging
 from io import BytesIO
+
+logger = logging.getLogger(__name__)
 
 def get_audio(video_stream: BytesIO) -> BytesIO:
     """
@@ -41,11 +44,11 @@ def get_audio(video_stream: BytesIO) -> BytesIO:
         audio_bytes, err = process.communicate(input=video_stream.read())
 
         if process.returncode != 0:
-            print(f"❌ 오디오 추출 중 FFmpeg 오류 발생: {err.decode()}")
+            logger.error(f"오디오 추출 중 FFmpeg 오류 발생: {err.decode()}")
             return None
 
         return BytesIO(audio_bytes)
-    
+
     except subprocess.CalledProcessError as e:
-        print(f"❌ 오디오 추출 중 FFmpeg 오류 발생: {e.stderr.decode()}")
+        logger.error(f"오디오 추출 중 FFmpeg 오류 발생: {e.stderr.decode()}")
         return False

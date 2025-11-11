@@ -1,8 +1,11 @@
 """src.modules.models.stt.py
 추출한 오디오를 STT를 이용해 텍스트로 변환합니다.
 """
+import logging
 from io import BytesIO
 from faster_whisper import WhisperModel
+
+logger = logging.getLogger(__name__)
 
 
 def get_transcription(audio_stream: BytesIO) -> str:
@@ -25,8 +28,8 @@ def get_transcription(audio_stream: BytesIO) -> str:
     )
 
     segments, info = model.transcribe(audio_stream, language="ko", beam_size=5)
-    
-    print(f"감지된 언어: '{info.language}' (정확도: {info.language_probability:.2f})")
-    
+
+    logger.info(f"감지된 언어: '{info.language}' (정확도: {info.language_probability:.2f})")
+
     full_text = "".join(segment.text for segment in segments)
     return full_text

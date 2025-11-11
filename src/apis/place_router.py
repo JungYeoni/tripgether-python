@@ -1,0 +1,117 @@
+"""src.apis.place_router
+장소 추출 API 라우터 (Spring의 PlaceController와 유사한 역할)
+"""
+import logging
+from fastapi import APIRouter, Depends, HTTPException
+from src.models.schemas import PlaceExtractionRequest, PlaceExtractionResponse
+from src.services.workflow import process_url, process_pic
+from src.utils.common import verify_api_key
+from src.core.exceptions import CustomError
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api", tags=["places"])
+
+
+@router.post("/extract-places", response_model=PlaceExtractionResponse, status_code=200)
+def extract_places_video(
+    request: PlaceExtractionRequest,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    백엔드로부터 비디오 장소 추출 요청을 받아 처리합니다.
+
+    Args:
+        request(PlaceExtractionRequest): 장소 추출 요청 데이터 (contentId, snsUrl)
+        api_key(str): 검증된 API Key
+
+    Returns:
+        PlaceExtractionResponse: 처리 상태 응답
+
+    Raises:
+        HTTPException:
+            - 401: API Key 불일치
+            - 422: 릴스 처리 실패
+            - 500: 서버 내부 오류
+    """
+    logger.info(f"비디오 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
+
+    try:
+        # 릴스 처리 파이프라인 실행
+        result = process_url(request.snsUrl)
+
+        if result is None:
+            raise CustomError("비디오 처리에 실패했습니다")
+
+        logger.info(f"비디오 장소 추출 완료: contentId={request.contentId}")
+        return PlaceExtractionResponse(
+            contentId=request.contentId,
+            status="ACCEPTED",
+            result=result
+        )
+
+    except CustomError as e:
+        logger.error(f"비디오 처리 실패: {e.message}", exc_info=True)
+        raise HTTPException(status_code=422, detail=e.message)
+
+    except HTTPException:
+        raise  # HTTPException은 그대로 전달
+
+    except Exception as e:
+        logger.exception(f"예상치 못한 오류: contentId={request.contentId}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
+        )
+
+
+@router.post("/extract-places-pic", response_model=PlaceExtractionResponse, status_code=202)
+def extract_places_image(
+    request: PlaceExtractionRequest,
+    api_key: str = Depends(verify_api_key)
+):
+    """
+    백엔드로부터 이미지 장소 추출 요청을 받아 처리합니다.
+
+    Args:
+        request(PlaceExtractionRequest): 장소 추출 요청 데이터 (contentId, snsUrl)
+        api_key(str): 검증된 API Key
+
+    Returns:
+        PlaceExtractionResponse: 처리 상태 응답 (202 Accepted)
+
+    Raises:
+        HTTPException:
+            - 401: API Key 불일치
+            - 422: 이미지 처리 실패
+            - 500: 서버 내부 오류
+    """
+    logger.info(f"이미지 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
+
+    try:
+        # 이미지 처리 파이프라인 실행
+        result = process_pic(request.snsUrl)
+
+        if result is None:
+            raise CustomError("이미지 처리에 실패했습니다")
+
+        logger.info(f"이미지 장소 추출 완료: contentId={request.contentId}")
+        return PlaceExtractionResponse(
+            contentId=request.contentId,
+            status="ACCEPTED",
+            result=result
+        )
+
+    except CustomError as e:
+        logger.error(f"이미지 처리 실패: {e.message}", exc_info=True)
+        raise HTTPException(status_code=422, detail=e.message)
+
+    except HTTPException:
+        raise  # HTTPException은 그대로 전달
+
+    except Exception as e:
+        logger.exception(f"예상치 못한 오류: contentId={request.contentId}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
+        )

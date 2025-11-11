@@ -16,7 +16,7 @@ import yt_dlp
 from yt_dlp import YoutubeDL
 from scrapfly import ScrapflyClient, ScrapeConfig
 from src.core.config import settings
-from src.core.schemas import ExtractionState
+from src.models.schemas import ExtractionState
 
 import logging
 
@@ -35,8 +35,7 @@ def scrapfly_client_init():
         return client
     
     except AttributeError:
-        print("❌ 오류: settings에 SCRAPFLY_KEY가 정의되지 않았습니다.")
-        print("'.env' 파일 또는 'src/core/config.py'를 확인하세요.")
+        logger.error("settings에 SCRAPFLY_KEY가 정의되지 않았습니다. '.env' 파일 또는 'src/core/config.py'를 확인하세요.")
         client = None
 
 
@@ -113,10 +112,10 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     client = scrapfly_client_init()
 
     if not client:
-        print("❌ ScrapFly 클라이언트가 초기화되지 않아 작업을 중단합니다.")
+        logger.error("ScrapFly 클라이언트가 초기화되지 않아 작업을 중단합니다.")
         return None, ""
 
-    print(f"ScrapFly로 릴스 처리 시작: {url}")
+    logger.info(f"ScrapFly로 릴스 처리 시작: {url}")
 
     try:
         shortcode = extract_instagram_id(url)
@@ -132,7 +131,7 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         # 페이로드를 URL 인코딩 형식으로 변환
         body = f"variables={quote(json.dumps(variables, separators=(',', ':')))}&doc_id={settings.INSTAGRAM_POST_DOC_ID}"
 
-        print(f"[{shortcode}] 1/2 - GraphQL API로 메타데이터 요청 중...")
+        logger.info(f"[{shortcode}] GraphQL API로 메타데이터 요청 중")
         
         # ScrapFly API 요청 설정
         result = client.scrape(ScrapeConfig(
@@ -153,8 +152,7 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         data = json.loads(result.content)
         
         if "data" not in data or "xdt_shortcode_media" not in data["data"]:
-            print("❌ 오류: 릴스 데이터를 찾을 수 없습니다. (GraphQL 응답 오류)")
-            print(f"ScrapFly 원본 응답: {result.content}")
+            logger.error(f"릴스 데이터를 찾을 수 없습니다 (GraphQL 응답 오류). ScrapFly 원본 응답: {result.content}")
             return None, ""
             
         media_data = data["data"]["xdt_shortcode_media"]
@@ -163,26 +161,26 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         if media_data.get("edge_media_to_caption", {}).get("edges"):
             caption_txt = media_data["edge_media_to_caption"]["edges"][0]["node"]["text"]
         else:
-            print(f"[{shortcode}] (이 릴스에는 본문 텍스트가 없습니다.)")
+            logger.debug(f"[{shortcode}] 이 릴스에는 본문 텍스트가 없습니다")
 
         if not media_data.get("is_video") or not media_data.get("video_url"):
-            print(f"❌ 오류: [{shortcode}] 비디오 URL을 찾을 수 없습니다.")
+            logger.error(f"[{shortcode}] 비디오 URL을 찾을 수 없습니다")
             return None, caption_txt
         
         video_url = media_data["video_url"]
-        print(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
+        logger.info(f"[{shortcode}] 1/2 - 메타데이터 확보 완료.")
 
-        print(f"[{shortcode}] 2/2 - 비디오 다운로드 중...")
+        logger.info(f"[{shortcode}] 2/2 - 비디오 다운로드 중...")
         response = requests.get(video_url)
         response.raise_for_status()
 
         video_stream = BytesIO(response.content)
-        print(f"[{shortcode}] ✅ 다운로드 완료 (메모리).")
+        logger.info(f"[{shortcode}] 다운로드 완료 (메모리)")
 
         return video_stream, caption_txt
 
     except Exception as e:
-        print(f"❌ 예기치 않은 오류가 발생했습니다: {e}")
+        logger.exception(f"예기치 않은 오류 발생")
         return None, ""
     
 
@@ -198,7 +196,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
 
     client = scrapfly_client_init()
     if not client:
-        print("❌ ScrapFly 클라이언트 초기화 실패")
+        logger.error("ScrapFly 클라이언트 초기화 실패")
         return None, ""
 
     def _get_img_index(u: str) -> int:
@@ -210,7 +208,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
                 return 1
         return 1
 
-    print(f"📷 ScrapFly로 이미지 처리 시작: {url}")
+    logger.info(f"ScrapFly로 이미지 처리 시작: {url}")
     try:
         shortcode = extract_instagram_id(url)
         variables = {
@@ -237,7 +235,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
         data = json.loads(result.content)
         media = data.get("data", {}).get("xdt_shortcode_media")
         if not media:
-            print("❌ 오류: GraphQL 응답에 media 없음")
+            logger.error("GraphQL 응답에 media 없음")
             return None, ""
 
         # 캡션
@@ -248,7 +246,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
 
         # 비디오는 제외
         if media.get("is_video"):
-            print(f"⚠️ [{shortcode}] 비디오 포스트입니다. 영상 처리 루트를 사용하세요.")
+            logger.warning(f"[{shortcode}] 비디오 포스트입니다. 영상 처리 루트를 사용하세요")
             return None, caption
 
         # 이미지 URL 수집
@@ -264,7 +262,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
             if u: image_urls.append(u)
 
         if not image_urls:
-            print(f"❌ [{shortcode}] 이미지 URL을 찾지 못했습니다.")
+            logger.error(f"[{shortcode}] 이미지 URL을 찾지 못했습니다")
             return None, caption
 
         # 캐러셀 인덱스 선택 (1-based → 0-based)
@@ -281,11 +279,11 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
         stream = BytesIO(r.content)
         stream.seek(0)
 
-        print(f"[{shortcode}] ✅ 이미지 다운로드 성공 (idx={i+1}/{len(image_urls)})")
+        logger.info(f"[{shortcode}] 이미지 다운로드 성공 (idx={i+1}/{len(image_urls)})")
         return stream, caption
 
     except Exception as e:
-        print(f"❌ 예기치 않은 오류: {e}")
+        logger.exception("예기치 않은 오류 발생")
         return None, ""
 
 
@@ -571,12 +569,12 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         caption_txt (str): 제목 + 설명 텍스트
     """
     url = state.get('sourceUrl')
-    print(f"🎬 Youtube 숏츠 처리 시작: {url}")
+    logger.info(f"YouTube 숏츠 처리 시작: {url}")
 
     try:
         # 1️⃣ video_id 추출
         video_id = extract_youtube_id(url)
-        print(f"[{video_id}] 1/2 - Youtube API 메타데이터 요청 중...")
+        logger.info(f"[{video_id}] YouTube API 메타데이터 요청 중")
 
         metadata_url = "https://www.googleapis.com/youtube/v3/videos"
         params = {
@@ -592,16 +590,16 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         data = r.json()
 
         if not data.get("items"):
-            print(f"⚠️ 경고: [{video_id}] Youtube API에서 비디오 정보를 찾을 수 없습니다.")
+            logger.warning(f"[{video_id}] YouTube API에서 비디오 정보를 찾을 수 없습니다")
         else:
             snippet = data["items"][0]["snippet"]
             title = snippet.get("title", "")
             description = snippet.get("description", "")
             caption_txt = f"{title}\n\n{description}".strip()
-            print(f"[{video_id}] 1/2 - 메타데이터 확보 완료.")
+            logger.info(f"[{video_id}] 메타데이터 확보 완료")
 
         # 3️⃣ yt-dlp 다운로드 (임시파일 사용)
-        print(f"[{video_id}] 2/2 - yt-dlp 다운로드 중...")
+        logger.info(f"[{video_id}] yt-dlp 다운로드 중")
 
         temp_path = tempfile.mktemp(suffix=".mp4")
 
@@ -627,20 +625,20 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
             pass
 
         if not video_bytes:
-            print(f"❌ 오류: yt-dlp가 [{video_id}] 영상을 다운로드하지 못했습니다. (0 bytes)")
+            logger.error(f"yt-dlp가 [{video_id}] 영상을 다운로드하지 못했습니다 (0 bytes)")
             return None, caption_txt
 
         video_stream = BytesIO(video_bytes)
-        print(f"[{video_id}] ✅ 다운로드 완료 ({len(video_bytes)} bytes)")
+        logger.info(f"[{video_id}] 다운로드 완료 ({len(video_bytes)} bytes)")
 
         return video_stream, caption_txt
 
     except yt_dlp.utils.DownloadError as e:
-        print(f"❌ yt-dlp 다운로드 오류: {e}")
+        logger.exception("yt-dlp 다운로드 오류")
         return None, ""
     except requests.exceptions.RequestException as e:
-        print(f"❌ Youtube API 요청 오류: {e}")
+        logger.exception("YouTube API 요청 오류")
         return None, ""
     except Exception as e:
-        print(f"❌ 예기치 못한 오류: {e}")
+        logger.exception("예기치 못한 오류 발생")
         return None, ""
