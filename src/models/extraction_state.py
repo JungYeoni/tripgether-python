@@ -16,6 +16,8 @@ class ExtractionState(TypedDict):
         "sourceUrl": "https://www.instagram.com/reel/ABC123/",
         "siteDomain": "instagram",
         "fileType": "video",
+        "authorName": "Tripgether Official",
+        "authorHandle": "@tripgether_official",
         "extractedData": {
             "videoStream": b'...',
             "captionText": "여행 중 만난 맛집!",
@@ -37,6 +39,8 @@ class ExtractionState(TypedDict):
     sourceUrl: str
     siteDomain: str
     fileType: str
+    authorName: str # 게시자 이름 (예: "Tripgether Official")
+    authorHandle: str  # 게시자 아이디 또는 핸들 (예: "@tripgether_official")
     extractedData: ExtractedDataDict
     result: list[PlaceExtractionDict]
 
