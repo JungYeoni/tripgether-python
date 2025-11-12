@@ -1,0 +1,52 @@
+"""src.main
+FastAPI 애플리케이션 진입점
+"""
+import time
+import logging
+from fastapi import FastAPI, Request
+from src.core.logging import setup_logging
+from src.apis.place_router import router as place_router
+
+# 로깅 초기화
+setup_logging(log_level="INFO")
+logger = logging.getLogger(__name__)
+
+# FastAPI 앱 생성
+app = FastAPI(
+    title="Tripgether Reels Processor",
+    description="트립게더의 릴스 데이터 추출 파이프라인입니다.",
+    version="0.1.20"
+)
+
+
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    """요청 처리 시간 측정 미들웨어"""
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+
+    # 응답 헤더에 처리 시간 추가
+    response.headers["X-Process-Time"] = f"{process_time:.4f}"
+
+    # 로깅
+    logger.info(
+        f"요청 처리 완료: {request.method} {request.url.path} - {process_time:.4f}초"
+    )
+
+    return response
+
+
+# 라우터 등록
+app.include_router(place_router)
+
+
+@app.get("/health")
+async def health_check():
+    """헬스 체크 엔드포인트"""
+    return {"status": "healthy"}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8001)

@@ -19,7 +19,7 @@ async def add_process_time_header(request: Request, call_next):
     response.headers["X-Process-Time"] = str(f"{process_time:.4f}")
     
     # 콘솔에 출력
-    print(f"⏱️ 요청 처리 시간: {process_time:.4f}초")
+    print(f"요청 처리 시간: {process_time:.4f}초")
     
     return response
 

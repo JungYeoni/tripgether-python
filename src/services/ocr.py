@@ -3,20 +3,23 @@
 """
 import requests
 import json
+import logging
 from io import BytesIO
 import easyocr
 # from src.core.config import settings
 
+logger = logging.getLogger(__name__)
+
 # -----------------------------------------------------
 # EasyOCR 리더기 1회 초기화 (서버 시작 시)
 # -----------------------------------------------------
-try: 
-    print("EasyOCR 리더기를 초기화 합니다...")
+try:
+    logger.info("EasyOCR 리더기를 초기화 합니다...")
     # 한국어('ko') 와 영어('en') 모델을 메모리에 로드
     easyocr_reader=  easyocr.Reader(['ko', 'en'], gpu=False) # GPU 사용 안 함. (CPU)
-    print("✅ Easy OCR 리더기 초기화 완료. ")
+    logger.info("Easy OCR 리더기 초기화 완료.")
 except Exception as e:
-    print(f"❌ EasyOCR 리더기 초기화 실패: {e}")
+    logger.exception("EasyOCR 리더기 초기화 실패")
 # -----------------------------------------------------
 
 def get_post_text(image_stream: BytesIO) -> str:
@@ -30,7 +33,7 @@ def get_post_text(image_stream: BytesIO) -> str:
         - full_text(str): 이미지의 텍스트 추출물, 두 방법 모두 실패 시 빈 문자열 ""을 반환합니다. 
     """
     if easyocr_reader is None:
-        print("❌ EasyOCR 실패: 리더기가 초기화되지 않았습니다. ")
+        logger.error("EasyOCR 실패: 리더기가 초기화되지 않았습니다.")
         return ""
     
     try:
@@ -47,9 +50,9 @@ def get_post_text(image_stream: BytesIO) -> str:
         text_list = [text for (bbox, text, prob) in result]
         full_text = " ".join(text_list)
 
-        print("✅ OCR 1 프레임 처리 완료 (EasyOCR)")
+        logger.info("OCR 1 프레임 처리 완료 (EasyOCR)")
         return full_text
-    
+
     except Exception as e:
-        print(f"❌ EasyOCR 처리 중 오류 발생: {e}")
+        logger.exception("EasyOCR 처리 중 오류 발생")
         return "" 
