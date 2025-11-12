@@ -1,11 +1,41 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-10T07:37:25Z",
-    "currentVersion": "0.1.16",
+    "lastUpdated": "2025-11-12T14:27:08Z",
+    "currentVersion": "0.1.23",
     "projectType": "python",
-    "totalReleases": 7
+    "totalReleases": 8
   },
   "releases": [
+    {
+      "version": "0.1.23",
+      "project_type": "python",
+      "date": "2025-11-12",
+      "pr_number": 42,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\nAI 어시스턴트를 위한 포괄적인 명령 가이드 추가 (분석, 빌드, 설계, 문서화, 구현, 리팩토링, 검토, 테스트, 문제 해결)\n동영상 및 이미지 기반 장소 추출 API 엔드포인트 추가\n향상된 OCR 기능 (EasyOCR 통합)\nWindows 한글 경로 지원을 위한 유틸리티 스크립트 추가\n\n\n\n버전 업데이트\n\n프로젝트 버전 0.1.16 → 0.1.23 업그레이드\n\n\n\n기타\n\n서비스 구조 재정리 및 개선",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "AI 어시스턴트를 위한 포괄적인 명령 가이드 추가 (분석, 빌드, 설계, 문서화, 구현, 리팩토링, 검토, 테스트, 문제 해결)",
+            "동영상 및 이미지 기반 장소 추출 API 엔드포인트 추가",
+            "향상된 OCR 기능 (EasyOCR 통합)",
+            "Windows 한글 경로 지원을 위한 유틸리티 스크립트 추가"
+          ]
+        },
+        "버전_업데이트": {
+          "title": "버전 업데이트",
+          "items": [
+            "프로젝트 버전 0.1.16 → 0.1.23 업그레이드"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "서비스 구조 재정리 및 개선"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.16",
       "project_type": "python",
