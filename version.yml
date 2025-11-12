@@ -27,8 +27,8 @@
 # - 버전은 항상 높은 버전으로 자동 동기화됩니다
 # ===================================================================
 
-version: "0.1.23"
-project_type: "python" # spring, flutter, react, react-native, react-native-expo, node, python, basic
+version: '0.1.23'
+project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic
 metadata:
-  last_updated: "2025-11-12 14:21:14"
-  last_updated_by: "JungYeoni"
+  last_updated: '2025-11-12 14:21:14'
+  last_updated_by: 'JungYeoni'
