@@ -5,14 +5,21 @@ import logging
 from urllib.parse import urlparse
 from io import BytesIO
 
-from src.services.preprocess.sns import get_instagram_content, get_youtube_content, get_instagram_content_ytdlp, get_instagram_image_content,get_instagram_content_alt
+from src.services.preprocess.sns import(
+    get_instagram_content,
+    get_youtube_content,
+    get_instagram_content_ytdlp,
+    get_instagram_image_content,
+    get_instagram_content_alt
+)
 from src.services.preprocess.audio import get_audio
 from src.services.stt import get_transcription
-from src.services.llm import get_response
+from src.services.llm import get_llm_response
 from src.services.ocr import get_post_text
 from src.services.preprocess.video import get_video_dimensions
 from src.services.preprocess.video import extract_unique_subtitle_frames
 from src.services.preprocess.video import calculate_roi_coordinates
+from src.services.preprocess.demo_download import extract_caption # NOTE: 데모용
 from src.models import ExtractionState
 from src.core.exceptions import CustomError
 
@@ -202,7 +209,7 @@ def process_pic(state: ExtractionState):
         transcription = ""           # 사진은 음성이 없으니 빈 값
         video_transcription = image_text  # LLM 시그니처 맞추기 위해 재사용
 
-        result = get_response(caption, transcription, video_transcription)
+        result = get_llm_response(caption, transcription, video_transcription)
         if not result:
             raise CustomError("LLM 응답을 받지 못했습니다")
 
@@ -215,3 +222,29 @@ def process_pic(state: ExtractionState):
     except Exception as e:
         logger.exception(f"이미지 파이프라인 실행 중 예기치 않은 오류 발생")
         raise CustomError(f"이미지 처리 실패: {str(e)}")
+
+
+# NOTE: 데모용 간소화 파이프라인
+def demo_process(url: str):
+    """
+    데모용 간소화 파이프라인: 
+    인스타그램 릴스 URL에서 비디오와 캡션을 가져와 
+    캡션만 LLM에 전달해 장소 정보를 생성합니다.
+    """
+    try:
+        caption = extract_caption(url)
+        result = get_llm_response(caption)
+
+        print(f"결과: {result}")
+        if not result:
+            raise CustomError("LLM 응답을 받지 못했습니다")
+
+        logger.info("데모 장소 추출 파이프라인 완료")
+        return result
+
+    except CustomError:
+        raise
+
+    except Exception as e:
+        logger.exception(f"데모 파이프라인 실행 중 예기치 않은 오류 발생")
+        raise CustomError(f"데모 파이프라인 처리 실패: {str(e)}")

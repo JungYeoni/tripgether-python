@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
 from src.services.workflow import process_url, process_pic
+from src.services.llm import get_llm_response
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError
 
@@ -135,3 +136,57 @@ def extract_places_image(
             status_code=500,
             detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
         )
+
+# @router.post(
+#     "/api/llm-place-extract",
+#     response_model=LLMPlaceExtractionResponse,
+#     status_code=200
+# )
+# def llm_place_extract(
+#     request: LLMPlaceExtractionRequest,
+#     api_key: str = Depends(verify_api_key)
+# ):
+#     """
+#     SNS 콘텐츠의 captionText / transcriptionText / ocrText를 기반으로
+#     LLM이 장소명, 도로명 주소, 설명을 구조적으로 추출합니다.
+    
+    
+#     Args:
+#         request (LLMPlaceExtractionRequest): LLM 입력 데이터 (captionText, transcriptionText, ocrText)
+#         api_key (str): 검증된 API Key
+
+#     Returns:
+#         LLMPlaceExtractionResponse: LLM이 추출한 장소 정보 결과
+#     """
+#     logger.info(
+#         f"LLM 장소 추출 요청 수신 | "
+#         f"captionText 길이={len(request.captionText)}, "
+#         f"transcriptionText 길이={len(request.transcriptionText)}, "
+#         f"ocrText 길이={len(request.ocrText)}"
+#     )
+
+#     try:
+#         # LLM 호출 
+#         result = get_response(
+#             captionText=request.caption,
+#             transcriptionText=request.transcription,
+#             ocrText=request.ocr_data
+#         )
+
+#         # 응답 스키마 구성
+#         response = LLMPlaceExtractionResponse(
+#             model="gemini-2.5-flash",
+#             promptVersion="v1.0",
+#             result=result["result"],
+#         )
+
+#         logger.info("LLM 기반 장소 정보 추출 완료")
+#         return response
+
+#     except Exception as e:
+#         logger.exception("LLM 엔드포인트 처리 중 오류 발생", exc_info=True)
+        
+#         raise HTTPException(
+#             status_code=500,
+#             detail=f"LLM 엔드포인트 처리 중 오류 발생: {str(e)}"
+#         )

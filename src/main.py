@@ -6,6 +6,7 @@ import logging
 from fastapi import FastAPI, Request
 from src.core.logging import setup_logging
 from src.apis.place_router import router as place_router
+from src.apis.demo_router import router as demo_router
 
 # 로깅 초기화
 setup_logging(log_level="INFO")
@@ -39,6 +40,7 @@ async def add_process_time_header(request: Request, call_next):
 
 # 라우터 등록
 app.include_router(place_router)
+app.include_router(demo_router)
 
 
 @app.get("/health")

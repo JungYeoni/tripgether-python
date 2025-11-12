@@ -4,7 +4,7 @@
 from typing import TypedDict
 
 
-class ExtractedDataDict(TypedDict, total=False):
+class ExtractedDataDict(TypedDict):
     """
     추출된 데이터 스키마
     

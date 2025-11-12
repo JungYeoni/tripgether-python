@@ -1,38 +1,39 @@
-"""src.modules.models.llm.py
-인스타그램 게시물 캡션과 STT 변환된 스크립트를 기반으로 LLM을 이용해 내용을 정리합니다.
-[수정] 비디오 OCR 텍스트도 입력으로 받습니다. 
+"""src.modules.models.llm
+콘텐츠의 텍스트 데이터를 기반으로 LLM을 통해 장소 정보를 구조적으로 추출합니다.
 """
+import json
 from google import genai
 from src.core.config import settings
+from src.models.extracted_data_dict import ExtractedDataDict
+from src.models.extraction_state import ExtractionState
+from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 
 
-def get_response(
-        caption: str, 
-        transcription: str,
-        video_transcription: str):
-    """
-    인스타그램 본문과 음성, 비디오 자막을 토대로 장소 정보를 LLM을 이용해 정리합니다.
-    
-    Args:
-        - caption(str): 인스타그램 본문 문자열
-        - transcription(str): 릴스 음성 데이터 문자열
-        - video_transcription(str): 릴스 영상 자막 문자열
-    
-    Returns:
-        - response(str): 장소 정보 정리본 문자열
-    """
+def get_llm_response(context: str):
     client = genai.Client(api_key=settings.GOOGLE_API_KEY)
-
-    prompt = f"""<Context>에 주어진 여행지 정보에서 위치(주소)를 추출하라.
     
-    # Context
-    설명: {caption}
-    발표자의 말: {transcription}
-    """
+    prompt = f"""
+    <Context>를 토대로 장소의 상호명과 주소, 요약을 추출하라.
+    모든 출력은 JSON 형식이어야 한다.
 
+    <Context>
+    {context}
+    </Context>
+
+    - name(str): 장소의 상호명
+    - address(str): 장소의 주소
+    - description(str): 장소에 대한 간단한 설명
+    """
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_json_schema": PlaceExtractionDictList.model_json_schema(),
+        },
     )
+    print("LLM 응답 수신 완료")
 
-    return(response.text)
+    result = PlaceExtractionDictList.model_validate_json(response.text)
+    print(result)
+    return result
