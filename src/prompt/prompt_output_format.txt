@@ -1,0 +1,9 @@
+Output Format (You MUST output only the following JSON format)
+
+{
+"result": [{
+"name": "Store name or place name",
+"address": "Street address or 'Information unavailable'",
+"description": "A natural place description reflecting the style of the Instagram post"
+}]
+}

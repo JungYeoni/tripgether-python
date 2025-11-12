@@ -1,0 +1,1274 @@
+2025-11-12 22:27:09 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-12 22:27:10 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0016초
+2025-11-12 22:27:10 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0142초
+2025-11-13 00:20:42 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 00:20:42 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0025초
+2025-11-13 00:20:43 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0181초
+2025-11-13 00:20:43 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0007초
+2025-11-13 00:20:43 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0007초
+2025-11-13 00:28:53 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 00:28:53 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0006초
+2025-11-13 00:28:53 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0157초
+2025-11-13 02:30:47 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:30:56 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:31:20 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0008초
+2025-11-13 02:31:20 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0174초
+2025-11-13 02:32:00 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 24, in extract_caption_from_instagram
+    client = scrapfly_client_init()
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\scraper.py", line 14, in scrapfly_client_init
+    return ScrapflyClient(key=settings.SCRAPFLY_API_KEY)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\pydantic\main.py", line 991, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'Settings' object has no attribute 'SCRAPFLY_API_KEY'. Did you mean: 'SCRAPFLY_KEY'?
+2025-11-13 02:32:00 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 0.0126초
+2025-11-13 02:37:49 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:37:56 - src.main - INFO - 요청 처리 완료: GET / - 0.0005초
+2025-11-13 02:37:56 - src.main - INFO - 요청 처리 완료: GET /favicon.ico - 0.0003초
+2025-11-13 02:38:04 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0005초
+2025-11-13 02:38:04 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0099초
+2025-11-13 02:38:28 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 25, in extract_caption_from_instagram
+    client = scrapfly_client_init()
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\scraper.py", line 14, in scrapfly_client_init
+    return ScrapflyClient(key=settings.SCRAPFLY_API_KEY)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\pydantic\main.py", line 991, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'Settings' object has no attribute 'SCRAPFLY_API_KEY'. Did you mean: 'SCRAPFLY_KEY'?
+2025-11-13 02:38:28 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 0.0098초
+2025-11-13 02:40:34 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:40:43 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:40:55 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:40:57 - root - CRITICAL - <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:40:57 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 39, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<9 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:40:57 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.3543초
+2025-11-13 02:41:43 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:41:43 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:41:49 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 57, in extract_caption_from_instagram
+    raise ValueError(data['error'])
+                     ~~~~^^^^^^^^^
+KeyError: 'error'
+2025-11-13 02:41:49 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 6.6276초
+2025-11-13 02:44:27 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:45:16 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:45:19 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:45:20 - root - CRITICAL - <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:20 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: <-- 400 | Parse error timeout value (milliseconds).
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 21, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<9 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:20 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 21, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<9 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:20 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.1537초
+2025-11-13 02:45:25 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:45:26 - root - CRITICAL - <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:26 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: <-- 400 | Parse error timeout value (milliseconds).
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 21, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<9 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:26 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 33, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 21, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<9 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 02:45:26 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.0829초
+2025-11-13 02:47:50 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:48:37 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:48:37 - src.main - INFO - 요청 처리 완료: GET / - 0.0004초
+2025-11-13 02:48:42 - src.main - INFO - 요청 처리 완료: GET /ㅇ - 0.0015초
+2025-11-13 02:48:45 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0006초
+2025-11-13 02:48:45 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0089초
+2025-11-13 02:48:53 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:48:57 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:48:57 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 4.0572초
+2025-11-13 02:49:00 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:49:04 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:49:04 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 3.9295초
+2025-11-13 02:49:27 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:49:32 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:49:32 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 5.3419초
+2025-11-13 02:52:19 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:52:28 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:52:38 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:53:38 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:53:39 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0010초
+2025-11-13 02:53:39 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0130초
+2025-11-13 02:53:44 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:53:47 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:53:47 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 3.3523초
+2025-11-13 02:54:06 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:54:16 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:54:26 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 02:55:27 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 02:55:27 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:55:30 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:55:30 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:55:30 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 02:55:33 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 02:55:34 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+2025-11-13 02:55:34 - src.services.llm_place_extractor - ERROR - LLM 장소 추출 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm_place_extractor.py", line 24, in extract_places_from_caption
+    result = get_response(
+        captionText=caption,
+        transcriptionText="",
+        ocrText=""
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm.py", line 102, in get_response
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 6466, in generate_content
+    response = self._generate_content(
+        model=model, contents=contents, config=parsed_config
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 5278, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1291, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1127, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 477, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 378, in iter
+    result = action(retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 420, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 187, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1104, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\errors.py", line 110, in raise_for_response
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'The model is overloaded. Please try again later.', 'status': 'UNAVAILABLE'}}
+2025-11-13 02:55:34 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 7.4954초
+2025-11-13 02:56:03 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 02:56:03 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:56:07 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:56:07 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:56:07 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 02:56:08 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 02:56:12 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+2025-11-13 02:56:12 - src.services.llm_place_extractor - ERROR - LLM 장소 추출 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm_place_extractor.py", line 24, in extract_places_from_caption
+    result = get_response(
+        captionText=caption,
+        transcriptionText="",
+        ocrText=""
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm.py", line 102, in get_response
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 6466, in generate_content
+    response = self._generate_content(
+        model=model, contents=contents, config=parsed_config
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 5278, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1291, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1127, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 477, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 378, in iter
+    result = action(retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 420, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 187, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1104, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\errors.py", line 110, in raise_for_response
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'The model is overloaded. Please try again later.', 'status': 'UNAVAILABLE'}}
+2025-11-13 02:56:12 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 9.1379초
+2025-11-13 02:57:46 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 02:57:46 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:57:49 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:57:49 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:57:49 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 02:57:50 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 02:57:58 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 02:57:58 - src.services.llm_place_extractor - INFO - LLM 장소 추출 완료 | 1개 항목
+2025-11-13 02:57:58 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 11.6160초
+2025-11-13 02:58:05 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 02:58:05 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:58:08 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:58:08 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:58:08 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 02:58:08 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 02:58:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+2025-11-13 02:58:11 - src.services.llm_place_extractor - ERROR - LLM 장소 추출 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm_place_extractor.py", line 24, in extract_places_from_caption
+    result = get_response(
+        captionText=caption,
+        transcriptionText="",
+        ocrText=""
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm.py", line 102, in get_response
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 6466, in generate_content
+    response = self._generate_content(
+        model=model, contents=contents, config=parsed_config
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\models.py", line 5278, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1291, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1127, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 477, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 378, in iter
+    result = action(retry_state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 420, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 187, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\tenacity\__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\_api_client.py", line 1104, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\google\genai\errors.py", line 110, in raise_for_response
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'The model is overloaded. Please try again later.', 'status': 'UNAVAILABLE'}}
+2025-11-13 02:58:11 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 6.2509초
+2025-11-13 02:58:14 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 02:58:14 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 02:58:18 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:58:18 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 02:58:18 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 02:58:18 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 02:58:27 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 02:58:27 - src.services.llm_place_extractor - INFO - LLM 장소 추출 완료 | 1개 항목
+2025-11-13 02:58:27 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 12.7789초
+2025-11-13 03:02:59 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:03:04 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:03:04 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:03:10 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] 캡션 추출 완료: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 03:03:10 - src.apis.demo_router - INFO - 캡션 추출 성공: 저장해두면 도움 되는 송파 판초밥 맛집4
+
+송파 초밥 맛집은 계속 업데이트 됩니다. 
+잠실리즘 (@jamsilism)을 팔로우 해두세요! 
+
+가...
+2025-11-13 03:03:10 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 03:03:11 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 03:03:18 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 03:03:18 - src.services.llm_place_extractor - INFO - LLM 장소 추출 완료 | 1개 항목
+2025-11-13 03:03:18 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 14.3134초
+2025-11-13 03:07:31 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:07:41 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:07:43 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:07:43 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:07:44 - root - CRITICAL - <-- 400 | Timeout is not customizable when retry is enabled.
+2025-11-13 03:07:44 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: <-- 400 | Timeout is not customizable when retry is enabled.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&timeout=15000&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 28, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        timeout=15000       # ✅ 밀리초 단위 (15초)
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Timeout is not customizable when retry is enabled.
+2025-11-13 03:07:44 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&timeout=15000&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 27, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 99, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 28, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        timeout=15000       # ✅ 밀리초 단위 (15초)
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Timeout is not customizable when retry is enabled.
+2025-11-13 03:07:44 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.1470초
+2025-11-13 03:08:03 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:08:03 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:08:03 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:08:04 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:08:04 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 27, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:08:04 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 0.9584초
+2025-11-13 03:08:36 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:08:36 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:08:37 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:08:37 - src.apis.demo_router - ERROR - Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 27, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:08:37 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.1568초
+2025-11-13 03:09:44 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:09:49 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:09:49 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:09:50 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:09:50 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 28, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:09:50 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.3040초
+2025-11-13 03:18:26 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:18:26 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:18:26 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:18:27 - src.services.caption_extractor - ERROR - 캡션 추출 중 오류 발생: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:18:27 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 31, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 75, in extract_caption_from_instagram
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    data = json.loads(raw)
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\AppData\Local\Programs\Python\Python313\Lib\json\decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+2025-11-13 03:18:27 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.2667초
+2025-11-13 03:20:24 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:20:24 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:20:24 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 31, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 2, in extract_caption_from_instagram
+    client = scrapfly_client_init()
+             ^^^^^^^^^^^^^^^^^^^^
+NameError: name 'scrapfly_client_init' is not defined
+2025-11-13 03:20:24 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 0.0133초
+2025-11-13 03:21:29 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:21:33 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:21:33 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작
+2025-11-13 03:21:35 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] ⚠️ ScrapFly 응답이 비어 있습니다. response=<scrapfly.api_response.ScrapeApiResponse object at 0x000001CAC3D30830>
+2025-11-13 03:21:35 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 36, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 03:21:35 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 31, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 36, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 03:21:35 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.4322초
+2025-11-13 03:24:25 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:24:25 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:24:25 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 캡션 요청 시작
+2025-11-13 03:24:27 - root - CRITICAL - <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 03:24:27 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] ❌ 캡션 추출 중 오류 발생: <-- 400 | Parse error timeout value (milliseconds).
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+2025-11-13 03:24:27 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&timeout=15.0&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 37, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        timeout=15.0
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Parse error timeout value (milliseconds).
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 31, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 95, in extract_caption_from_instagram
+    raise HTTPException(status_code=500, detail=f"Instagram 캡션 추출 실패: {str(e)}")
+          ^^^^^^^^^^^^^
+NameError: name 'HTTPException' is not defined. Did you mean: 'BaseException'?
+2025-11-13 03:24:27 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.7863초
+2025-11-13 03:27:36 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 03:27:36 - src.apis.demo_router - INFO - Demo 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 03:27:36 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 캡션 요청 시작
+2025-11-13 03:27:38 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] ⚠️ ScrapFly 응답이 비어 있습니다.
+2025-11-13 03:27:38 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] ❌ 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 59, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 03:27:38 - src.apis.demo_router - ERROR - 정규식 기반 Demo Router 처리 중 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 59, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 31, in extract_demo
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 96, in extract_caption_from_instagram
+    raise HTTPException(status_code=500, detail=f"Instagram 캡션 추출 실패: {str(e)}")
+fastapi.exceptions.HTTPException: 500: Instagram 캡션 추출 실패: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 03:27:38 - src.main - INFO - 요청 처리 완료: POST /api/extract_demo - 1.5203초
+2025-11-13 04:33:54 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 04:34:04 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0009초
+2025-11-13 04:34:05 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0251초
+2025-11-13 04:34:20 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:34:20 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:34:21 - root - CRITICAL - <-- 400 | Timeout is not customizable when retry is enabled.
+2025-11-13 04:34:21 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: <-- 400 | Timeout is not customizable when retry is enabled.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.scrapfly.io/scrape?key=scp-live-0b9e9c64727c496cb0b9da4eb176c04e&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&timeout=15000&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 42, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        timeout=15000  # 밀리초 단위
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 400 | Timeout is not customizable when retry is enabled.
+2025-11-13 04:34:22 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.6849초
+2025-11-13 04:35:10 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 04:35:10 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:35:10 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:35:11 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:35:11 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.0851초
+2025-11-13 04:36:35 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:36:35 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:36:36 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:36:36 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.0270초
+2025-11-13 04:38:11 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:38:11 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:38:12 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:38:12 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.1412초
+2025-11-13 04:40:11 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:40:12 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:40:13 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:40:13 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.1174초
+2025-11-13 04:49:45 - src.main - INFO - 요청 처리 완료: GET / - 0.0005초
+2025-11-13 04:49:45 - src.main - INFO - 요청 처리 완료: GET /favicon.ico - 0.0007초
+2025-11-13 04:49:49 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0007초
+2025-11-13 04:49:49 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0082초
+2025-11-13 04:49:55 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 04:50:00 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=http://127.0.0.1:8001/docs#/demo/extract_place_info_api_extract_place_info_post
+2025-11-13 04:50:00 - src.apis.demo_router - ERROR - 장소 추출 중 예기치 않은 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 37, in extract_place_info
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 30, in extract_caption_from_instagram
+    shortcode = extract_instagram_id(state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\preprocess\sns.py", line 92, in extract_instagram_id
+    raise ValueError("유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)")
+ValueError: 유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)
+2025-11-13 04:50:00 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 0.0087초
+2025-11-13 04:50:04 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=http://127.0.0.1:8001/docs#/demo/extract_place_info_api_extract_place_info_post
+2025-11-13 04:50:04 - src.apis.demo_router - ERROR - 장소 추출 중 예기치 않은 오류 발생
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\apis\demo_router.py", line 37, in extract_place_info
+    caption = extract_caption_from_instagram(url)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 30, in extract_caption_from_instagram
+    shortcode = extract_instagram_id(state)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\preprocess\sns.py", line 92, in extract_instagram_id
+    raise ValueError("유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)")
+ValueError: 유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)
+2025-11-13 04:50:04 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 0.0067초
+2025-11-13 04:50:18 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:50:18 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:50:19 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:50:19 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.2841초
+2025-11-13 04:50:29 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:50:29 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:50:30 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:50:30 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.1962초
+2025-11-13 04:50:54 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:50:54 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:50:55 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: ScrapFly로부터 빈 응답을 받았습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 62, in extract_caption_from_instagram
+    raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
+ValueError: ScrapFly로부터 빈 응답을 받았습니다.
+2025-11-13 04:50:55 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 0.9622초
+2025-11-13 04:53:22 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 04:53:22 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 04:53:26 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 04:53:26 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 04:53:28 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: GraphQL 응답에 media 데이터가 없습니다.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 70, in extract_caption_from_instagram
+    raise ValueError("GraphQL 응답에 media 데이터가 없습니다.")
+ValueError: GraphQL 응답에 media 데이터가 없습니다.
+2025-11-13 04:53:28 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 2.2277초
+2025-11-13 05:07:02 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:07:02 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:07:13 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:07:13 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:07:16 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0009초
+2025-11-13 05:07:16 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0162초
+2025-11-13 05:07:32 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:07:32 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 05:07:33 - root - CRITICAL - <-- 401 | Invalid API key.
+2025-11-13 05:07:33 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: <-- 401 | Invalid API key.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://api.scrapfly.io/scrape?key=scp-live-3c112e475e2f4260a2841de112993f25&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 42, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        # timeout=15000  # 밀리초 단위
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 401 | Invalid API key.
+2025-11-13 05:07:34 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.2005초
+2025-11-13 05:09:33 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:09:49 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:09:52 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:09:53 - src.main - INFO - 요청 처리 완료: GET / - 0.0041초
+2025-11-13 05:09:53 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0052초
+2025-11-13 05:09:53 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0313초
+2025-11-13 05:10:38 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:10:38 - src.services.caption_extractor - INFO - [DO-u-YwD6Rt] ScrapFly로 GraphQL 요청 시작 (fileType=image)
+2025-11-13 05:10:40 - root - CRITICAL - <-- 401 | Invalid API key.
+2025-11-13 05:10:40 - src.services.caption_extractor - ERROR - [DO-u-YwD6Rt] 캡션 추출 중 오류 발생: <-- 401 | Invalid API key.
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 253, in raise_for_result
+    self.response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://api.scrapfly.io/scrape?key=scp-live-3c112e475e2f4260a2841de112993f25&url=https%3A%2F%2Fwww.instagram.com%2Fgraphql%2Fquery&country=US&headers%5Bcontent-type%5D=application%2Fx-www-form-urlencoded&headers%5Bx-ig-app-id%5D=936619743392459&headers%5BUser-Agent%5D=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36&asp=true
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\caption_extractor.py", line 42, in extract_caption_from_instagram
+    result = client.scrape(ScrapeConfig(
+        url="https://www.instagram.com/graphql/query",
+    ...<13 lines>...
+        # timeout=15000  # 밀리초 단위
+    ))
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\backoff\_sync.py", line 105, in retry
+    ret = target(*args, **kwargs)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 487, in scrape
+    raise e
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 476, in scrape
+    scrape_api_response = self._handle_response(response=response, scrape_config=scrape_config)
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 573, in _handle_response
+    api_response = self._handle_api_response(
+        response=response,
+        scrape_config=scrape_config,
+        raise_on_upstream_error=scrape_config.raise_on_upstream_error
+    )
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\client.py", line 822, in _handle_api_response
+    api_response.raise_for_result(raise_on_upstream_error=raise_on_upstream_error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 602, in raise_for_result
+    super().raise_for_result(raise_on_upstream_error=raise_on_upstream_error, error_class=error_class)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wooll\tripgether-python\tripgether-python\.venv\Lib\site-packages\scrapfly\api_response.py", line 281, in raise_for_result
+    raise error_class(
+    ...<8 lines>...
+    ) from e
+scrapfly.errors.ApiHttpClientError: <-- 401 | Invalid API key.
+2025-11-13 05:10:40 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.9349초
+2025-11-13 05:18:40 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:18:40 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:18:56 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0008초
+2025-11-13 05:18:57 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0113초
+2025-11-13 05:21:17 - src.main - INFO - 요청 처리 완료: GET / - 0.0004초
+2025-11-13 05:21:20 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0006초
+2025-11-13 05:21:21 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0187초
+2025-11-13 05:21:24 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:21:31 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:21:31 - src.services.caption_extractor - INFO - yt_dlp로 Instagram 캡션 추출 시도 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:21:33 - src.services.caption_extractor - INFO - 캡션 추출 완료
+2025-11-13 05:21:33 - src.apis.demo_router - INFO - 캡션 추출 완료 | 길이=528자
+2025-11-13 05:21:33 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 05:21:33 - src.services.llm_place_extractor - ERROR - LLM 처리 중 오류 발생: get_response_demo() got an unexpected keyword argument 'transcriptionText'
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm_place_extractor.py", line 32, in extract_places_from_caption
+    response_data = get_response(
+        captionText=caption,
+        transcriptionText="",
+        ocrText=""
+    )
+TypeError: get_response_demo() got an unexpected keyword argument 'transcriptionText'
+2025-11-13 05:21:33 - src.apis.demo_router - WARNING - LLM이 장소 정보를 추출하지 못했습니다.
+2025-11-13 05:21:33 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.7194초
+2025-11-13 05:22:00 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:22:00 - src.services.caption_extractor - INFO - yt_dlp로 Instagram 캡션 추출 시도 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:22:01 - src.services.caption_extractor - INFO - 캡션 추출 완료
+2025-11-13 05:22:01 - src.apis.demo_router - INFO - 캡션 추출 완료 | 길이=528자
+2025-11-13 05:22:01 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 05:22:01 - src.services.llm_place_extractor - ERROR - LLM 처리 중 오류 발생: get_response_demo() got an unexpected keyword argument 'transcriptionText'
+Traceback (most recent call last):
+  File "C:\Users\wooll\tripgether-python\tripgether-python\src\services\llm_place_extractor.py", line 32, in extract_places_from_caption
+    response_data = get_response(
+        captionText=caption,
+        transcriptionText="",
+        ocrText=""
+    )
+TypeError: get_response_demo() got an unexpected keyword argument 'transcriptionText'
+2025-11-13 05:22:01 - src.apis.demo_router - WARNING - LLM이 장소 정보를 추출하지 못했습니다.
+2025-11-13 05:22:01 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 1.1315초
+2025-11-13 05:27:12 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:12 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:28 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:28 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:44 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:44 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:27:50 - src.apis.demo_router - INFO - 장소 추출 요청 수신 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:27:50 - src.services.caption_extractor - INFO - yt_dlp로 Instagram 캡션 추출 시도 | url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 05:27:52 - src.services.caption_extractor - INFO - 캡션 추출 완료
+2025-11-13 05:27:52 - src.apis.demo_router - INFO - 캡션 추출 완료 | 길이=528자
+2025-11-13 05:27:52 - src.services.llm_place_extractor - INFO - LLM 장소 추출 요청 시작
+2025-11-13 05:27:53 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 05:28:00 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 05:28:00 - src.services.llm_place_extractor - WARNING - LLM이 장소 정보를 추출하지 못했습니다.
+2025-11-13 05:28:00 - src.apis.demo_router - WARNING - LLM이 장소 정보를 추출하지 못했습니다.
+2025-11-13 05:28:00 - src.main - INFO - 요청 처리 완료: POST /api/extract_place_info - 9.9117초
+2025-11-13 05:29:21 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:29:21 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:30:08 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:30:08 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:38:15 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 05:51:14 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:03:22 - root - INFO - 로깅 시스템 초기화 완료

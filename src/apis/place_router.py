@@ -138,7 +138,7 @@ def extract_places_image(
         )
 
 @router.post(
-    "/api/llm-place-extract",
+    "/llm-place-extract",
     response_model=LLMPlaceExtractionResponse,
     status_code=200
 )
