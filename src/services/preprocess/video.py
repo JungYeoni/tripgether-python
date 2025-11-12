@@ -1,6 +1,7 @@
 """src.modules.video.py
 본문 X, 오디오 X, 영상에만 정보가 담긴 릴스 분석 기능을 위한 모듈입니다.
 다운로드 된 릴스 영상에서 유의미한 프레임을 추출합니다. 
+
 """
 import subprocess
 from io import BytesIO
@@ -46,23 +47,74 @@ def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]
         
         output = result.stdout.decode('utf-8').strip()
         w, h = map(int, output.split('x'))
-        logger.info(f"✅ 영상 크기: {w}x{h}")
+        logger.info(f"영상 크기: {w}x{h}")
         return w, h
     
     except FileNotFoundError:
-        logger.error("❌ 심각한 오류: 'FileNotFoundError' 발생.")
+        logger.error("심각한 오류: 'FileNotFoundError' 발생.")
         logger.error("   'ffprobe'를 찾을 수 없습니다. ffmpeg 설치 확인 필요.")
         return None, None
     
     except subprocess.CalledProcessError as e:
-        logger.error("❌ 심각한 오류: 'CalledProcessError' 발생.")
+        logger.error("심각한 오류: 'CalledProcessError' 발생.")
         logger.error(f"   ffprobe가 오류를 내며 종료 (코드: {e.returncode}).")
         logger.error(f"   ffprobe 오류: {e.stderr.decode('utf-8')}")
         return None, None
     
     except Exception as e:
-        logger.error(f"❌ 심각한 오류: {type(e).__name__} 발생")
+        logger.error(f"심각한 오류: {type(e).__name__} 발생")
         logger.error(f"   오류 내용: {e}")
+        return None, None
+
+
+def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
+    """
+    비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
+
+    Args:
+        video_width (int): 비디오 너비
+        video_heigth (int): 비디오 높이
+        y_start_percent (float): ROI 시작 Y좌표 (비율)
+        height_percent (float): ROI 시작 높이 (비율)
+    
+    Returns: 
+        tuple[int, int, int, int]: (x, y, w, h)
+    """
+    roi_x = 0
+    roi_y = int(video_height * y_start_percent)
+    roi_w = video_width
+    roi_h = int(video_height * height_percent)
+
+    return (roi_x, roi_y, roi_w, roi_h)
+
+def get_video_dimensions(reel_url: str) -> tuple[int, int]:
+    """
+    ffprobe를 사용하여 비디오의 너비와 높이를 반환하고, 실패 시 상세 오류를 출력합니다.
+
+    Args: 
+        
+    Return: 
+    """
+
+    logger.info("영상 크기 분석 시도 중...")
+    cmd = [
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", reel_url 
+    ]
+    try:
+        result = subprocess.check_output(cmd, stderr=subprocess.PIPE).decode('utf-8').strip()
+        w, h = map(int, result.split('x'))
+        return w, h
+    
+    # --- 핵심 수정 부분 ---
+    except FileNotFoundError:
+        logger.error("심각한 오류: 'FileNotFoundError' 발생. 파이썬이 'ffprobe.exe' 파일을 찾지 못했습니다. ffmpeg은 찾았지만 ffprobe는 못 찾는 경우입니다.")
+        return None, None
+    except subprocess.CalledProcessError as e:
+        logger.error(f"심각한 오류: 'CalledProcessError' 발생. ffprobe가 실행은 되었지만, 오류를 내며 종료되었습니다 (오류 코드: {e.returncode}). ffprobe 오류 메시지: {e.stderr.decode('utf-8')}")
+        return None, None
+    except Exception as e:
+        logger.exception(f"심각한 오류: 예상치 못한 오류 발생 - {type(e).__name__}")
         return None, None
 
 
@@ -109,7 +161,7 @@ def extract_unique_subtitle_frames(
     video_bytes = video_stream.read()
     
     # 1단계: ROI 영역만 샘플링하여 변화 시점 찾기
-    print("📊 1단계: 관심 영역(자막 위치)의 변화를 감지하는 중...")
+    logger.info("1단계: 관심 영역(자막 위치)의 변화를 감지하는 중...")
     
     x, y, w, h = roi_rect
     vf_crop = f"crop={w}:{h}:{x}:{y}"
@@ -145,13 +197,13 @@ def extract_unique_subtitle_frames(
             # 손상된 프레임 등 예외 처리
             continue
 
-    print(f"✅ 총 {len(unique_timestamps)}개의 의미 있는 변화 지점을 찾았습니다.")
+    logger.info(f"총 {len(unique_timestamps)}개의 의미 있는 변화 지점을 찾았습니다.")
 
     # 2단계: 감지된 시점의 '전체' 프레임 추출
     if not unique_timestamps:
         return []
 
-    print(f"\n🖼️ 2단계: {len(unique_timestamps)}개의 최종 프레임 추출 중...")
+    logger.info(f"2단계: {len(unique_timestamps)}개의 최종 프레임 추출 중...")
     
     final_frames = []
     for t in unique_timestamps:
