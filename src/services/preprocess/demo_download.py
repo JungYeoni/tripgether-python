@@ -1,95 +1,130 @@
-import json
-import logging
-import traceback
-from urllib.parse import quote
-from scrapfly import ScrapeConfig
-from src.services.scraper import scrapfly_client_init, extract_instagram_id
-from src.core.config import settings
+import yt_dlp
+import requests
+import os
+from pathlib import Path
+from urllib.parse import urlparse
 
-logger = logging.getLogger(__name__)
 
-def extract_caption_from_instagram(url: str) -> str:
-    """
-    Instagram URL로부터 ScrapFly를 사용해 캡션만 추출하는 함수
-    (비디오 다운로드 없이 caption만 반환)
-    """
-    client = scrapfly_client_init()
-    if not client:
-        logger.error("ScrapFly 클라이언트 초기화 실패 — 요청 중단")
-        return ""
+def extract_caption(url: str):
+    ydl_opts = {
+        'quiet': True,
+        'no_warnings': True,
+        'extract_flat': False,
+    }
+    
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=False)
+        
+        # 본문 텍스트 추출
+        description = info.get('description', '')
+        
+        return description
 
-    shortcode = extract_instagram_id(url)
-    logger.info(f"[{shortcode}] ScrapFly로 GraphQL 캡션 요청 시작")
+# 사용 예시
+# url = "https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8"
+# result = extract_instagram_caption(url)
+# print(f"본문: {result}")
 
-    try:
-        # GraphQL 변수 구성
-        variables = {
-            "shortcode": shortcode,
-            "fetch_tagged_user_count": None,
-            "hoisted_comment_id": None,
-            "hoisted_reply_id": None
-        }
 
-        # URL 인코딩된 페이로드 구성
-        body = f"variables={quote(json.dumps(variables, separators=(',', ':')))}&doc_id={settings.INSTAGRAM_POST_DOC_ID}"
-
-        # ScrapFly API 요청
-        result = client.scrape(ScrapeConfig(
-            url="https://www.instagram.com/graphql/query",
-            method="POST",
-            body=body,
-            headers={
-                "content-type": "application/x-www-form-urlencoded",
-                "x-ig-app-id": settings.INSTAGRAM_APP_ID,
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/120.0.0.0 Safari/537.36"
-                ),
-            },
-            asp=True,      # 인스타 차단 우회
-            country="US",  # 미국 프록시
-            timeout=15.0
-        ))
-
-        # 응답 데이터 검증
-        if not result.content or not result.content.strip():
-            logger.error(f"[{shortcode}] ScrapFly 응답이 비어 있습니다.")
-            raise ValueError("ScrapFly로부터 빈 응답을 받았습니다.")
-
-        # JSON 파싱
+def download_instagram_complete(url, output_path='./downloads'):
+    """yt-dlp로 메타데이터 추출 후 사진/동영상 모두 다운로드"""
+    
+    os.makedirs(output_path, exist_ok=True)
+    
+    ydl_opts = {
+        'quiet': False,
+        'no_warnings': False,
+    }
+    
+    results = {
+        'metadata': {},
+        'downloaded_files': []
+    }
+    
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         try:
-            data = json.loads(result.content)
-        except Exception:
-            logger.error(f"[{shortcode}] JSON 파싱 실패 — 응답 일부: {result.content[:300]}")
-            raise ValueError("ScrapFly 응답이 JSON 형식이 아닙니다.")
+            info = ydl.extract_info(url, download=False)
+            
+            # 메타데이터 저장
+            results['metadata'] = {
+                'description': info.get('description', ''),
+                'uploader': info.get('uploader', ''),
+                'uploader_id': info.get('uploader_id', ''),
+                'like_count': info.get('like_count', 0),
+                'comment_count': info.get('comment_count', 0),
+            }
+            
+            # 캐러셀(여러 미디어)인 경우
+            if 'entries' in info:
+                for idx, entry in enumerate(info.get('entries', []), 1):
+                    if not entry:
+                        continue
+                    
+                    # 비디오인 경우 yt-dlp로 다운로드
+                    if entry.get('url') and not entry.get('url', '').endswith(('.jpg', '.png', '.jpeg')):
+                        ydl_opts_download = {
+                            'outtmpl': f'{output_path}/%(uploader)s_%(id)s_{idx}.%(ext)s',
+                            'format': 'best',
+                        }
+                        with yt_dlp.YoutubeDL(ydl_opts_download) as ydl_down:
+                            ydl_down.download([entry.get('url')])
+                            results['downloaded_files'].append(f"video_{idx}")
+                    
+                    # 사진인 경우 직접 다운로드
+                    thumbnail_url = entry.get('thumbnail') or entry.get('url')
+                    if thumbnail_url:
+                        filename = f"{results['metadata']['uploader_id']}_{info.get('id', 'unknown')}_{idx}.jpg"
+                        filepath = Path(output_path) / filename
+                        
+                        if download_image(thumbnail_url, filepath):
+                            results['downloaded_files'].append(filename)
+                            print(f"✓ 사진 다운로드: {filename}")
+            
+            # 단일 미디어인 경우
+            else:
+                # 비디오 다운로드
+                if info.get('url'):
+                    ydl_opts_download = {
+                        'outtmpl': f'{output_path}/%(uploader)s_%(id)s.%(ext)s',
+                        'format': 'best',
+                    }
+                    with yt_dlp.YoutubeDL(ydl_opts_download) as ydl_down:
+                        ydl_down.download([url])
+                        results['downloaded_files'].append("video")
+                
+                # 썸네일/사진 다운로드
+                thumbnail_url = info.get('thumbnail')
+                if thumbnail_url:
+                    filename = f"{results['metadata']['uploader_id']}_{info.get('id', 'unknown')}.jpg"
+                    filepath = Path(output_path) / filename
+                    
+                    if download_image(thumbnail_url, filepath):
+                        results['downloaded_files'].append(filename)
+                        print(f"✓ 사진 다운로드: {filename}")
+        
+        except Exception as e:
+            print(f"처리 중 에러: {e}")
+    
+    return results
 
-        # media 데이터 추출
-        media_data = (
-            data.get("data", {}).get("xdt_shortcode_media")
-            or data.get("data", {}).get("shortcode_media")
-        )
-
-        if not media_data:
-            logger.error(f"[{shortcode}] GraphQL 응답에 media 데이터가 없습니다. 응답: {str(data)[:200]}")
-            raise ValueError("GraphQL 응답에 media 데이터가 없습니다.")
-
-        # 캡션 텍스트 추출
-        caption = (
-            media_data.get("edge_media_to_caption", {})
-            .get("edges", [{}])[0]
-            .get("node", {})
-            .get("text", "")
-        )
-
-        if not caption:
-            logger.warning(f"[{shortcode}] 본문 캡션이 존재하지 않습니다.")
-        else:
-            logger.info(f"[{shortcode}] 캡션 추출 완료 (앞 100자): {caption[:100]}")
-
-        return caption
-
+def download_image(url, filepath):
+    """URL에서 이미지를 다운로드"""
+    try:
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        
+        with open(filepath, 'wb') as f:
+            f.write(response.content)
+        return True
     except Exception as e:
-        logger.exception(f"[{shortcode}] 캡션 추출 중 오류 발생: {e}")
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Instagram 캡션 추출 실패: {str(e)}")
+        print(f"이미지 다운로드 실패 ({url}): {e}")
+        return False
+
+# 사용 예시
+# url = "https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8"
+# results = download_instagram_complete(url)
+# print(f"\n본문: {results['metadata'].get('description', 'N/A')}")
+# print(f"다운로드된 파일: {len(results['downloaded_files'])}개")

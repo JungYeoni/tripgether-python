@@ -3,7 +3,7 @@
 """
 from typing import TypedDict
 from src.models.extracted_data_dict import ExtractedDataDict
-from tripgether.src.models.llm_extraction_dict import PlaceExtractionDict
+from src.models.llm_extraction_dict import PlaceExtractionDict
 
 
 class ExtractionState(TypedDict):

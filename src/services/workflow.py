@@ -19,6 +19,7 @@ from src.services.ocr import get_post_text
 from src.services.preprocess.video import get_video_dimensions
 from src.services.preprocess.video import extract_unique_subtitle_frames
 from src.services.preprocess.video import calculate_roi_coordinates
+from src.services.preprocess.demo_download import extract_caption # NOTE: 데모용
 from src.models import ExtractionState
 from src.core.exceptions import CustomError
 
@@ -208,7 +209,7 @@ def process_pic(state: ExtractionState):
         transcription = ""           # 사진은 음성이 없으니 빈 값
         video_transcription = image_text  # LLM 시그니처 맞추기 위해 재사용
 
-        result = get_response(caption, transcription, video_transcription)
+        result = get_llm_response(caption, transcription, video_transcription)
         if not result:
             raise CustomError("LLM 응답을 받지 못했습니다")
 
@@ -224,25 +225,17 @@ def process_pic(state: ExtractionState):
 
 
 # NOTE: 데모용 간소화 파이프라인
-def demo_process(state: ExtractionState):
+def demo_process(url: str):
     """
     데모용 간소화 파이프라인: 
     인스타그램 릴스 URL에서 비디오와 캡션을 가져와 
     캡션만 LLM에 전달해 장소 정보를 생성합니다.
     """
     try:
-        # 1) 비디오/캡션 가져오기
-        video_stream, caption = sns_router(state)
-        if not video_stream:
-            raise CustomError("비디오 스트림을 가져오지 못했습니다")
-        state.update({'extractedData': {'videoStream': video_stream, 'captionText': caption}})
-        logger.info("비디오 및 캡션 스트림 획득 완료")
+        caption = extract_caption(url)
+        result = get_llm_response(caption)
 
-        # 2) LLM 가공 (음성/STT, 비디오 텍스트는 빈 문자열로 전달)
-        transcription = ""           # 데모용이므로 빈 값
-        video_transcription = ""     # 데모용이므로 빈 값
-
-        result = get_response(caption, transcription, video_transcription)
+        print(f"결과: {result}")
         if not result:
             raise CustomError("LLM 응답을 받지 못했습니다")
 
@@ -250,7 +243,7 @@ def demo_process(state: ExtractionState):
         return result
 
     except CustomError:
-        raise  # CustomError는 그대로 전달
+        raise
 
     except Exception as e:
         logger.exception(f"데모 파이프라인 실행 중 예기치 않은 오류 발생")

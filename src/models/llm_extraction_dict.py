@@ -18,3 +18,10 @@ class PlaceExtractionDict(BaseModel):
     name: str = Field(description="장소명")
     address: str = Field(description="주소")
     description: str = Field(description="장소 설명")
+
+
+class PlaceExtractionDictList(BaseModel):
+    """
+    장소 추출 데이터 리스트 스키마
+    """
+    places: list[PlaceExtractionDict] = Field(description="장소 추출 데이터 리스트")

@@ -6,9 +6,10 @@ from google import genai
 from src.core.config import settings
 from src.models.extracted_data_dict import ExtractedDataDict
 from src.models.extraction_state import ExtractionState
+from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 
 
-def get_llm_response(state: ExtractionState):
+def get_llm_response(context: str):
     client = genai.Client(api_key=settings.GOOGLE_API_KEY)
     
     prompt = f"""
@@ -16,18 +17,23 @@ def get_llm_response(state: ExtractionState):
     모든 출력은 JSON 형식이어야 한다.
 
     <Context>
-    {state}
+    {context}
     </Context>
 
+    - name(str): 장소의 상호명
+    - address(str): 장소의 주소
+    - description(str): 장소에 대한 간단한 설명
     """
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt,
         config={
             "response_mime_type": "application/json",
-            "response_json_schema": ExtractedDataDict.model_json_schema(),
+            "response_json_schema": PlaceExtractionDictList.model_json_schema(),
         },
     )
+    print("LLM 응답 수신 완료")
 
-    result = ExtractedDataDict.model_validate_json(response.text)
+    result = PlaceExtractionDictList.model_validate_json(response.text)
     print(result)
+    return result
