@@ -14,7 +14,7 @@ from src.services.preprocess.sns import(
 )
 from src.services.preprocess.audio import get_audio
 from src.services.stt import get_transcription
-from src.services.llm import get_response
+from src.services.llm import get_llm_response
 from src.services.ocr import get_post_text
 from src.services.preprocess.video import get_video_dimensions
 from src.services.preprocess.video import extract_unique_subtitle_frames
@@ -221,3 +221,37 @@ def process_pic(state: ExtractionState):
     except Exception as e:
         logger.exception(f"이미지 파이프라인 실행 중 예기치 않은 오류 발생")
         raise CustomError(f"이미지 처리 실패: {str(e)}")
+
+
+# NOTE: 데모용 간소화 파이프라인
+def demo_process(state: ExtractionState):
+    """
+    데모용 간소화 파이프라인: 
+    인스타그램 릴스 URL에서 비디오와 캡션을 가져와 
+    캡션만 LLM에 전달해 장소 정보를 생성합니다.
+    """
+    try:
+        # 1) 비디오/캡션 가져오기
+        video_stream, caption = sns_router(state)
+        if not video_stream:
+            raise CustomError("비디오 스트림을 가져오지 못했습니다")
+        state.update({'extractedData': {'videoStream': video_stream, 'captionText': caption}})
+        logger.info("비디오 및 캡션 스트림 획득 완료")
+
+        # 2) LLM 가공 (음성/STT, 비디오 텍스트는 빈 문자열로 전달)
+        transcription = ""           # 데모용이므로 빈 값
+        video_transcription = ""     # 데모용이므로 빈 값
+
+        result = get_response(caption, transcription, video_transcription)
+        if not result:
+            raise CustomError("LLM 응답을 받지 못했습니다")
+
+        logger.info("데모 장소 추출 파이프라인 완료")
+        return result
+
+    except CustomError:
+        raise  # CustomError는 그대로 전달
+
+    except Exception as e:
+        logger.exception(f"데모 파이프라인 실행 중 예기치 않은 오류 발생")
+        raise CustomError(f"데모 파이프라인 처리 실패: {str(e)}")
