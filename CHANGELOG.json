@@ -1,11 +1,36 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-12T14:27:08Z",
-    "currentVersion": "0.1.23",
-    "projectType": "python",
-    "totalReleases": 8
+    "lastUpdated": "2025-11-12T22:18:46Z",
+    "currentVersion": "0.1.25",
+    "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+    "totalReleases": 9
   },
   "releases": [
+    {
+      "version": "0.1.25",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-12",
+      "pr_number": 47,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\n데모 API 엔드포인트 추가\n장소 추출 응답 형식 개선 (구조화된 리스트로 반환)\n소셜 미디어 콘텐츠 다운로드 및 캡션 추출 기능 추가\n작성자 정보 필드 추가\n\n\n\n문서\n\n프로젝트 구조 및 사용 설명서 업데이트\n버전 업그레이드 정보 추가 (v0.1.16 → v0.1.25)",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "데모 API 엔드포인트 추가",
+            "장소 추출 응답 형식 개선 (구조화된 리스트로 반환)",
+            "소셜 미디어 콘텐츠 다운로드 및 캡션 추출 기능 추가",
+            "작성자 정보 필드 추가"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "프로젝트 구조 및 사용 설명서 업데이트",
+            "버전 업그레이드 정보 추가 (v0.1.16 → v0.1.25)"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.23",
       "project_type": "python",
