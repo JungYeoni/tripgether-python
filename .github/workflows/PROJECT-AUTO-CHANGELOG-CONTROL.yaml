@@ -70,7 +70,24 @@ jobs:
             echo "⚠️ .github/scripts/version_manager.sh 파일을 찾을 수 없습니다."
           fi
 
+      - name: 레포지토리 타입 확인
+        id: check_repo_type
+        run: |
+          echo "🔍 레포지토리 타입 확인 중..."
+          REPO_INFO=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                           "https://api.github.com/repos/${{ github.repository }}")
+          IS_PRIVATE=$(echo "$REPO_INFO" | jq -r '.private')
+          
+          if [ "$IS_PRIVATE" = "true" ]; then
+            echo "🔒 Private 레포지토리로 감지되었습니다"
+            echo "is_private=true" >> $GITHUB_OUTPUT
+          else
+            echo "🌐 Public 레포지토리로 감지되었습니다"
+            echo "is_private=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: CodeRabbit 제목 변경 요청
+        if: steps.check_repo_type.outputs.is_private != 'true'
         run: |
           PR_NUMBER=${{ github.event.pull_request.number }}
           
@@ -109,6 +126,7 @@ jobs:
           rm -f coderabbitai_title_request_comment_payload.json
 
       - name: PR 제목 변경 확인 (폴링)
+        if: steps.check_repo_type.outputs.is_private != 'true'
         run: |
           PR_NUMBER="${{ github.event.pull_request.number }}"
           MAX_ATTEMPTS=24  # 2분 = 24 * 5초
@@ -167,6 +185,50 @@ jobs:
             
             echo "✅ PR 제목이 자동으로 변경되었습니다: $NEW_TITLE"
           fi
+
+      - name: Private 레포지토리 PR 제목 직접 변경
+        if: steps.check_repo_type.outputs.is_private == 'true'
+        run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          
+          echo "🔒 Private 레포지토리: PR 제목을 직접 변경합니다"
+          
+          # 버전 정보 가져오기
+          if [ -f ".github/scripts/version_manager.sh" ]; then
+            VERSION=$(./.github/scripts/version_manager.sh get | tail -n 1)
+            if [ -z "$VERSION" ]; then
+              echo "⚠️ 버전 정보를 가져올 수 없습니다. version.yml 파일 확인 중..."
+              if [ -f "version.yml" ]; then
+                VERSION=$(grep "^version:" version.yml | sed 's/version: *"\([^"]*\)".*/\1/')
+              fi
+            fi
+          else
+            echo "⚠️ version_manager.sh 파일이 없습니다. version.yml에서 직접 읽기 시도..."
+            if [ -f "version.yml" ]; then
+              VERSION=$(grep "^version:" version.yml | sed 's/version: *"\([^"]*\)".*/\1/')
+            fi
+          fi
+          
+          # 버전 정보가 없으면 기본값 사용
+          if [ -z "$VERSION" ]; then
+            VERSION="1.0.0"
+            echo "⚠️ 버전 정보를 찾을 수 없어 기본값을 사용합니다: $VERSION"
+          else
+            echo "✅ 현재 버전: $VERSION"
+          fi
+          
+          TODAY=$(date '+%Y%m%d')
+          NEW_TITLE="🚀 Deploy ${TODAY}-v${VERSION}"
+          
+          echo "새로운 제목: $NEW_TITLE"
+          
+          curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+               -H "Content-Type: application/json" \
+               -X PATCH \
+               -d "{\"title\": \"${NEW_TITLE}\"}" \
+               "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
+          
+          echo "✅ PR 제목이 변경되었습니다: $NEW_TITLE"
 
       - name: CodeRabbit Summary 요청 댓글 달기
         run: |

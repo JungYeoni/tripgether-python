@@ -37,7 +37,7 @@ COPY .env ./
 
 # 의존성 설치
 # uv를 사용하여 빠르게 설치
-RUN uv pip install --system --no-cache -r pyproject.toml
+RUN uv pip install --system --no-cache .
 
 # 타임존 설정 (Asia/Seoul)
 ENV TZ=Asia/Seoul
@@ -52,7 +52,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 # 애플리케이션 실행
 # uvicorn을 사용하여 FastAPI 서버 실행
-CMD ["uvicorn", "src.server:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 # ===================================================================
 # 사용 방법
