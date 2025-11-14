@@ -1,11 +1,45 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-12T22:18:46Z",
-    "currentVersion": "0.1.25",
+    "lastUpdated": "2025-11-14T02:52:07Z",
+    "currentVersion": "0.1.31",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 9
+    "totalReleases": 10
   },
   "releases": [
+    {
+      "version": "0.1.31",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-14",
+      "pr_number": 52,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\n데모 추출 엔드포인트 추가\n\n\n\n리팩토링\n\n추출 처리 파이프라인 간소화\n\n\n\n문서\n\n최신 버전 정보 업데이트 (v0.1.31)\n변경 로그 업데이트\n\n\n\nChores\n\n배포 프로세스 개선 및 최적화",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "데모 추출 엔드포인트 추가"
+          ]
+        },
+        "리팩토링": {
+          "title": "리팩토링",
+          "items": [
+            "추출 처리 파이프라인 간소화"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "최신 버전 정보 업데이트 (v0.1.31)",
+            "변경 로그 업데이트"
+          ]
+        },
+        "chores": {
+          "title": "Chores",
+          "items": [
+            "배포 프로세스 개선 및 최적화"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.25",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
