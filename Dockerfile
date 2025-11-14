@@ -49,6 +49,7 @@ EXPOSE 8000
 # 환경 변수 설정
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
+ENV ENVIRONMENT=prod
 
 # 애플리케이션 실행
 # uvicorn을 사용하여 FastAPI 서버 실행
