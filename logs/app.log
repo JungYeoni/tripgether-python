@@ -311,3 +311,11 @@ result
 2025-11-13 07:12:20 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
 2025-11-13 07:12:20 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
 2025-11-13 07:12:20 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.7416초
+2025-11-14 11:43:37 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-14 11:43:51 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0003초
+2025-11-14 11:43:51 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0023초
+2025-11-14 11:44:58 - src.apis.place_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DQHEMGPEqWK/?img_index=3&igsh=MWU5YTM3b2JpZzJp
+2025-11-14 11:45:08 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-14 11:45:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-14 11:45:11 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-14 11:45:11 - src.main - INFO - 요청 처리 완료: POST /api/extract-places - 12.7659초
