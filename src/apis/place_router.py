@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
 from src.services.workflow import process_url, process_pic
 from src.services.llm import get_llm_response
+# TODO: 임시로 데모 워크플로우 사용
+from src.services.workflow import demo_process
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError
 
@@ -15,19 +17,19 @@ router = APIRouter(prefix="/api", tags=["places"])
 
 
 @router.post("/extract-places", response_model=PlaceExtractionResponse, status_code=200)
-def extract_places_video(
+def demo_extraction(
     request: PlaceExtractionRequest,
     api_key: str = Depends(verify_api_key)
 ):
     """
-    백엔드로부터 비디오 장소 추출 요청을 받아 처리합니다.
+    데모용: 백엔드로부터 장소 추출 요청을 받아 처리합니다.
 
     Args:
-        request(PlaceExtractionRequest): 장소 추출 요청 데이터 (contentId, snsUrl)
+        request(LLMPlaceExtractionRequest): 장소 추출 요청 데이터 (snsUrl)
         api_key(str): 검증된 API Key
 
     Returns:
-        PlaceExtractionResponse: 처리 상태 응답
+        LLMPlaceExtractionResponse: 처리 상태 응답
 
     Raises:
         HTTPException:
@@ -35,45 +37,87 @@ def extract_places_video(
             - 422: 릴스 처리 실패
             - 500: 서버 내부 오류
     """
-    logger.info(f"비디오 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
+    logger.info(f"데모용 장소 추출 요청: url={request.snsUrl}")
 
     try:
-        # ExtractionState 생성
-        state: ExtractionState = {
-            'extractionId': str(request.contentId),
-            'sourceUrl': request.snsUrl,
-            'siteDomain': '',
-            'fileType': '',
-            'extractedData': {},
-            'result': []
-        }
+        # 데모 파이프라인 실행
+        result = demo_process(request.snsUrl)
+        print("성공")
         
-        # 릴스 처리 파이프라인 실행
-        result = process_url(state)
 
-        if result is None:
-            raise CustomError("비디오 처리에 실패했습니다")
-
-        logger.info(f"비디오 장소 추출 완료: contentId={request.contentId}")
         return PlaceExtractionResponse(
             contentId=request.contentId,
             status="ACCEPTED",
             result=result
         )
 
-    except CustomError as e:
-        logger.error(f"비디오 처리 실패: {e.message}", exc_info=True)
-        raise HTTPException(status_code=422, detail=e.message)
-
-    except HTTPException:
-        raise  # HTTPException은 그대로 전달
-
+    except CustomError as ce:
+        logger.error(f"데모용 장소 추출 실패: {ce.message}")
+        raise HTTPException(status_code=422, detail=ce.message)
+    
     except Exception as e:
-        logger.exception(f"예상치 못한 오류: contentId={request.contentId}")
-        raise HTTPException(
-            status_code=500,
-            detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
-        )
+        logger.exception(f"데모용 장소 추출 중 서버 오류 발생: {str(e)}")
+        raise HTTPException(status_code=500, detail="서버 내부 오류가 발생했습니다"
+)
+# def extract_places_video(
+#     request: PlaceExtractionRequest,
+#     api_key: str = Depends(verify_api_key)
+# ):
+#     """
+#     백엔드로부터 비디오 장소 추출 요청을 받아 처리합니다.
+
+#     Args:
+#         request(PlaceExtractionRequest): 장소 추출 요청 데이터 (contentId, snsUrl)
+#         api_key(str): 검증된 API Key
+
+#     Returns:
+#         PlaceExtractionResponse: 처리 상태 응답
+
+#     Raises:
+#         HTTPException:
+#             - 401: API Key 불일치
+#             - 422: 릴스 처리 실패
+#             - 500: 서버 내부 오류
+#     """
+#     logger.info(f"비디오 장소 추출 요청: contentId={request.contentId}, url={request.snsUrl}")
+
+#     try:
+#         # ExtractionState 생성
+#         state: ExtractionState = {
+#             'extractionId': str(request.contentId),
+#             'sourceUrl': request.snsUrl,
+#             'siteDomain': '',
+#             'fileType': '',
+#             'extractedData': {},
+#             'result': []
+#         }
+        
+#         # 릴스 처리 파이프라인 실행
+#         result = process_url(state)
+
+#         if result is None:
+#             raise CustomError("비디오 처리에 실패했습니다")
+
+#         logger.info(f"비디오 장소 추출 완료: contentId={request.contentId}")
+#         return PlaceExtractionResponse(
+#             contentId=request.contentId,
+#             status="ACCEPTED",
+#             result=result
+#         )
+
+#     except CustomError as e:
+#         logger.error(f"비디오 처리 실패: {e.message}", exc_info=True)
+#         raise HTTPException(status_code=422, detail=e.message)
+
+#     except HTTPException:
+#         raise  # HTTPException은 그대로 전달
+
+#     except Exception as e:
+#         logger.exception(f"예상치 못한 오류: contentId={request.contentId}")
+#         raise HTTPException(
+#             status_code=500,
+#             detail=f"서버 내부 오류가 발생했습니다: {str(e)}"
+#         )
 
 
 @router.post("/extract-places-pic", response_model=PlaceExtractionResponse, status_code=202)
