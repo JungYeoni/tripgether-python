@@ -139,6 +139,8 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           password: ${{ secrets.SERVER_PASSWORD }}
           port: 2022
+          command_timeout: 600s  # 명령 실행 타임아웃 10분
+          dial_timeout: 60s      # SSH 연결 타임아웃 60초
           script: |
             set -e
 
@@ -226,6 +228,22 @@ jobs:
               -v /etc/localtime:/etc/localtime:ro \
               -v /volume1/projects/tripgether/ai:/mnt/tripgether \
               ${{ secrets.DOCKERHUB_USERNAME }}/${PROJECT_NAME}:${BRANCH}
+
+            # ============================================================
+            # 컨테이너 헬스체크
+            # ============================================================
+            echo "⏳ 컨테이너 초기화 대기 중... (10초)"
+            sleep 10
+
+            echo "🏥 컨테이너 헬스체크 중..."
+            if echo $PW | sudo -S docker ps --format '{{.Names}}' | grep -Eq "^${CONTAINER_NAME}\$"; then
+              echo "✅ 컨테이너 $CONTAINER_NAME 이(가) 정상적으로 실행 중입니다"
+            else
+              echo "❌ 컨테이너 $CONTAINER_NAME 실행 실패"
+              echo "📋 컨테이너 로그:"
+              echo $PW | sudo -S docker logs $CONTAINER_NAME || true
+              exit 1
+            fi
 
             # ============================================================
             # 배포 완료 확인
