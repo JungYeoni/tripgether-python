@@ -140,7 +140,7 @@ jobs:
           password: ${{ secrets.SERVER_PASSWORD }}
           port: 2022
           command_timeout: 600s  # 명령 실행 타임아웃 10분
-          dial_timeout: 60s      # SSH 연결 타임아웃 60초
+          timeout: 60s           # SSH 연결 타임아웃 60초
           script: |
             set -e
 
