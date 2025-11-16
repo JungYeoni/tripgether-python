@@ -1,39 +1,46 @@
 """src.modules.models.llm
 콘텐츠의 텍스트 데이터를 기반으로 LLM을 통해 장소 정보를 구조적으로 추출합니다.
 """
-import json
-from google import genai
+
+import logging
+from pathlib import Path
 from src.core.config import settings
-from src.models.extracted_data_dict import ExtractedDataDict
-from src.models.extraction_state import ExtractionState
-from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models import LLMPlaceExtractionRequest, LLMPlaceExtractionResponse
 
+logger = logging.getLogger(__name__)
 
-def get_llm_response(context: str):
-    client = genai.Client(api_key=settings.GOOGLE_API_KEY)
+# =============================================
+# 프롬프트 텍스트 파일 로드 유틸
+# =============================================
+def load_prompt_file(filename: str) -> str:
+
+    prompt_dir = Path(__file__).resolve().parent.parent / "prompt"
+    file_path = prompt_dir / filename
+    if not file_path.exists():
+        logger.error(f"[LLM] Prompt file not found: {file_path}")
+        return ""
+    try:
+        return file_path.read_text(encoding="utf-8").strip()
+    except Exception as e:
+        logger.exception(f"[LLM] Failed to read {filename}: {e}")
+        return ""
     
-    prompt = f"""
-    <Context>를 토대로 장소의 상호명과 주소, 요약을 추출하라.
-    모든 출력은 JSON 형식이어야 한다.
+# =============================================
+# 프롬프트 조합 로직
+# =============================================
 
-    <Context>
-    {context}
-    </Context>
-
-    - name(str): 장소의 상호명
-    - address(str): 장소의 주소
-    - description(str): 장소에 대한 간단한 설명
+def build_prompt(caption_text: str) -> str:
     """
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config={
-            "response_mime_type": "application/json",
-            "response_json_schema": PlaceExtractionDictList.model_json_schema(),
-        },
-    )
-    print("LLM 응답 수신 완료")
+    3개의 프롬프트 블록(context, extract, output_format)을 결합해 최종 LLM 입력을 만듭니다.
+    """
+    context = load_prompt_file("prompt_context.txt")
+    extract = load_prompt_file("prompt_extract_place.txt")
+    output_format = load_prompt_file("prompt_output_format.txt")
 
-    result = PlaceExtractionDictList.model_validate_json(response.text)
-    print(result)
-    return result
+    prompt = f"{context}\n\n{extract}\n\nUser Content:\n{caption_text}\n\n{output_format}"
+    logger.info("[LLM] Prompt successfully built.")
+    return prompt
+
+# =============================================
+# LLM 호출 함수 
+# =============================================
