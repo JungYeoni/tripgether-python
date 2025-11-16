@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from src.core.logging import setup_logging
 from src.apis.place_router import router as place_router
 from src.apis.demo_router import router as demo_router
+from src.apis.robust_router import router as robust_router
 
 # 로깅 초기화
 setup_logging(log_level="INFO")
@@ -18,6 +19,12 @@ app = FastAPI(
     description="트립게더의 릴스 데이터 추출 파이프라인입니다.",
     version="0.1.20"
 )
+
+
+# 라우터 등록
+app.include_router(place_router)
+app.include_router(demo_router)
+app.include_router(robust_router)
 
 
 @app.middleware("http")
@@ -36,11 +43,6 @@ async def add_process_time_header(request: Request, call_next):
     )
 
     return response
-
-
-# 라우터 등록
-app.include_router(place_router)
-app.include_router(demo_router)
 
 
 @app.get("/health")

@@ -1,0 +1,328 @@
+2025-11-12 22:27:09 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-12 22:27:10 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0016초
+2025-11-12 22:27:10 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0142초
+2025-11-13 06:20:52 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:21:22 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:21:42 - src.main - INFO - 요청 처리 완료: GET / - 0.0002초
+2025-11-13 06:21:42 - src.main - INFO - 요청 처리 완료: GET /favicon.ico - 0.0003초
+2025-11-13 06:21:46 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0002초
+2025-11-13 06:21:46 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0035초
+2025-11-13 06:22:29 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:22:30 - src.services.workflow - ERROR - 데모 파이프라인 실행 중 예기치 않은 오류 발생
+Traceback (most recent call last):
+  File "/home/catusciows/workspace/tripgether/src/services/workflow.py", line 236, in demo_process
+    result = get_llm_response(caption)
+  File "/home/catusciows/workspace/tripgether/src/services/llm.py", line 31, in get_llm_response
+    "response_json_schema": ExtractedDataDict.model_json_schema(),
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'ExtractedDataDict' has no attribute 'model_json_schema'
+2025-11-13 06:22:30 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: 데모 파이프라인 처리 실패: type object 'ExtractedDataDict' has no attribute 'model_json_schema'
+2025-11-13 06:22:30 - src.main - INFO - 요청 처리 완료: POST /api/demo - 1.0888초
+2025-11-13 06:24:12 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:24:12 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:24:13 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:24:16 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+2025-11-13 06:24:16 - src.services.workflow - ERROR - 데모 파이프라인 실행 중 예기치 않은 오류 발생
+Traceback (most recent call last):
+  File "/home/catusciows/workspace/tripgether/src/services/workflow.py", line 236, in demo_process
+    result = get_llm_response(caption)
+  File "/home/catusciows/workspace/tripgether/src/services/llm.py", line 27, in get_llm_response
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+    ...<4 lines>...
+        },
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/models.py", line 6466, in generate_content
+    response = self._generate_content(
+        model=model, contents=contents, config=parsed_config
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/models.py", line 5278, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1291, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1127, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 477, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 378, in iter
+    result = action(retry_state)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 420, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 187, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/.local/share/uv/python/cpython-3.13.4-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/.local/share/uv/python/cpython-3.13.4-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1104, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/errors.py", line 110, in raise_for_response
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'The model is overloaded. Please try again later.', 'status': 'UNAVAILABLE'}}
+2025-11-13 06:24:16 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: 데모 파이프라인 처리 실패: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'The model is overloaded. Please try again later.', 'status': 'UNAVAILABLE'}}
+2025-11-13 06:24:16 - src.main - INFO - 요청 처리 완료: POST /api/demo - 3.6799초
+2025-11-13 06:25:03 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:25:05 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:25:06 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:25:07 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 403 Forbidden"
+2025-11-13 06:25:07 - src.services.workflow - ERROR - 데모 파이프라인 실행 중 예기치 않은 오류 발생
+Traceback (most recent call last):
+  File "/home/catusciows/workspace/tripgether/src/services/workflow.py", line 236, in demo_process
+    result = get_llm_response(caption)
+  File "/home/catusciows/workspace/tripgether/src/services/llm.py", line 27, in get_llm_response
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+    ...<4 lines>...
+        },
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/models.py", line 6466, in generate_content
+    response = self._generate_content(
+        model=model, contents=contents, config=parsed_config
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/models.py", line 5278, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1291, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1127, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 477, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 378, in iter
+    result = action(retry_state)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 420, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 187, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/.local/share/uv/python/cpython-3.13.4-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/catusciows/.local/share/uv/python/cpython-3.13.4-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/tenacity/__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/_api_client.py", line 1104, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/google/genai/errors.py", line 108, in raise_for_response
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Generative Language API has not been used in project 693963095425 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.', 'status': 'PERMISSION_DENIED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'SERVICE_DISABLED', 'domain': 'googleapis.com', 'metadata': {'service': 'generativelanguage.googleapis.com', 'activationUrl': 'https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425', 'serviceTitle': 'Generative Language API', 'consumer': 'projects/693963095425', 'containerInfo': '693963095425'}}, {'@type': 'type.googleapis.com/google.rpc.LocalizedMessage', 'locale': 'en-US', 'message': 'Generative Language API has not been used in project 693963095425 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.'}, {'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Google developers console API activation', 'url': 'https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425'}]}]}}
+2025-11-13 06:25:07 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: 데모 파이프라인 처리 실패: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Generative Language API has not been used in project 693963095425 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.', 'status': 'PERMISSION_DENIED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'SERVICE_DISABLED', 'domain': 'googleapis.com', 'metadata': {'service': 'generativelanguage.googleapis.com', 'activationUrl': 'https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425', 'serviceTitle': 'Generative Language API', 'consumer': 'projects/693963095425', 'containerInfo': '693963095425'}}, {'@type': 'type.googleapis.com/google.rpc.LocalizedMessage', 'locale': 'en-US', 'message': 'Generative Language API has not been used in project 693963095425 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.'}, {'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Google developers console API activation', 'url': 'https://console.developers.google.com/apis/api/generativelanguage.googleapis.com/overview?project=693963095425'}]}]}}
+2025-11-13 06:25:07 - src.main - INFO - 요청 처리 완료: POST /api/demo - 1.5380초
+2025-11-13 06:25:30 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:25:30 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:25:31 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:25:35 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:25:35 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:25:35 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.5418초
+2025-11-13 06:26:36 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:26:36 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:26:37 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:26:39 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:26:39 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:26:39 - src.main - INFO - 요청 처리 완료: POST /api/demo - 2.9976초
+2025-11-13 06:27:40 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:27:40 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:27:38 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:27:42 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:27:42 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:27:42 - src.main - INFO - 요청 처리 완료: POST /api/demo - 2.3096초
+2025-11-13 06:29:47 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:29:47 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:29:48 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:29:52 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:29:52 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:29:52 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.2050초
+2025-11-13 06:31:24 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:31:24 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:31:25 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:31:29 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:31:29 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:31:29 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.5193초
+2025-11-13 06:32:33 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:32:38 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:32:59 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:33:26 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:33:30 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:33:31 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:33:38 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:33:38 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:33:38 - src.main - INFO - 요청 처리 완료: POST /api/demo - 8.0123초
+2025-11-13 06:36:34 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:36:34 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:36:35 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:36:38 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:36:38 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:36:38 - src.main - INFO - 요청 처리 완료: POST /api/demo - 3.4992초
+2025-11-13 06:37:57 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:42:17 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:42:21 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:42:48 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:42:48 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8
+2025-11-13 06:42:49 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:44:23 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:44:23 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0002초
+2025-11-13 06:44:24 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0037초
+2025-11-13 06:44:39 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:44:40 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:44:46 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:44:46 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:44:46 - src.main - INFO - 요청 처리 완료: POST /api/demo - 7.4155초
+2025-11-13 06:45:02 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:45:02 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:45:03 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:45:09 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:45:09 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:45:09 - src.main - INFO - 요청 처리 완료: POST /api/demo - 7.0653초
+2025-11-13 06:46:05 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:46:05 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:46:05 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:46:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:46:11 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:46:11 - src.main - INFO - 요청 처리 완료: POST /api/demo - 6.6423초
+2025-11-13 06:48:51 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:48:51 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:48:52 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:48:58 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:50:07 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:50:07 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:50:08 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:50:14 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:50:14 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:50:14 - src.main - INFO - 요청 처리 완료: POST /api/demo - 7.3215초
+2025-11-13 06:51:11 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:51:11 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:51:12 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:51:15 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:51:15 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:51:15 - src.main - INFO - 요청 처리 완료: POST /api/demo - 3.5384초
+2025-11-13 06:51:25 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:51:25 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:51:26 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:51:31 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:51:31 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:51:31 - src.main - INFO - 요청 처리 완료: POST /api/demo - 6.0274초
+2025-11-13 06:52:13 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:54:31 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:54:31 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 06:54:32 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 06:54:38 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 06:54:38 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 06:54:38 - src.main - INFO - 요청 처리 완료: POST /api/demo - 6.3235초
+2025-11-13 07:04:01 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:04:01 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:04:02 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:04:08 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:04:08 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 07:04:08 - src.main - INFO - 요청 처리 완료: POST /api/demo - 6.8859초
+2025-11-13 07:06:22 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:06:22 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:06:23 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:06:27 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:06:27 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 07:06:27 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.7159초
+2025-11-13 07:07:21 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:07:21 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:07:22 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:07:27 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:07:27 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 07:07:27 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.4812초
+2025-11-13 07:08:24 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:08:24 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:08:25 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:08:30 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:08:30 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 07:08:30 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.4590초
+2025-11-13 07:09:37 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:09:37 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:09:38 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:09:42 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:09:42 - src.apis.demo_router - ERROR - 데모용 장소 추출 실패: LLM 응답을 받지 못했습니다
+2025-11-13 07:09:42 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.3392초
+2025-11-13 07:10:06 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:10:06 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:10:07 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:10:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:10:11 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-13 07:10:11 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.1634초
+2025-11-13 07:10:58 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:10:58 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:10:59 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:11:04 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:11:04 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-13 07:11:04 - src.apis.demo_router - ERROR - 데모용 장소 추출 중 서버 오류 발생: 1 validation error for PlaceExtractionResponse
+result.0
+  Input should be a valid dictionary or instance of PlaceExtractionDict [type=model_type, input_value=('result', [PlaceExtracti...시미(5p) 9,900원')]), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.11/v/model_type
+Traceback (most recent call last):
+  File "/home/catusciows/workspace/tripgether/src/apis/demo_router.py", line 44, in demo_extraction
+    return PlaceExtractionResponse(
+        contentId=request.contentId,
+        status="ACCEPTED",
+        result=result
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/pydantic/main.py", line 253, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for PlaceExtractionResponse
+result.0
+  Input should be a valid dictionary or instance of PlaceExtractionDict [type=model_type, input_value=('result', [PlaceExtracti...시미(5p) 9,900원')]), input_type=tuple]
+    For further information visit https://errors.pydantic.dev/2.11/v/model_type
+2025-11-13 07:11:04 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.5066초
+2025-11-13 07:11:18 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:11:23 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:11:25 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:11:26 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:11:31 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:11:31 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-13 07:11:31 - src.apis.demo_router - ERROR - 데모용 장소 추출 중 서버 오류 발생: 1 validation error for PlaceExtractionResponse
+result
+  Input should be a valid dictionary or instance of PlaceExtractionDict [type=model_type, input_value=PlaceExtractionDictList(p...:00 영업합니다.')]), input_type=PlaceExtractionDictList]
+    For further information visit https://errors.pydantic.dev/2.11/v/model_type
+Traceback (most recent call last):
+  File "/home/catusciows/workspace/tripgether/src/apis/demo_router.py", line 44, in demo_extraction
+    return PlaceExtractionResponse(
+        contentId=request.contentId,
+        status="ACCEPTED",
+        result=result
+    )
+  File "/home/catusciows/workspace/tripgether/.venv/lib/python3.13/site-packages/pydantic/main.py", line 253, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for PlaceExtractionResponse
+result
+  Input should be a valid dictionary or instance of PlaceExtractionDict [type=model_type, input_value=PlaceExtractionDictList(p...:00 영업합니다.')]), input_type=PlaceExtractionDictList]
+    For further information visit https://errors.pydantic.dev/2.11/v/model_type
+2025-11-13 07:11:31 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.9714초
+2025-11-13 07:12:14 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 07:12:14 - src.apis.demo_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DO-u-YwD6Rt/?img_index=8/
+2025-11-13 07:12:16 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-13 07:12:20 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-13 07:12:20 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-13 07:12:20 - src.main - INFO - 요청 처리 완료: POST /api/demo - 5.7416초
+2025-11-14 11:43:37 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-14 11:43:51 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0003초
+2025-11-14 11:43:51 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0023초
+2025-11-14 11:44:58 - src.apis.place_router - INFO - 데모용 장소 추출 요청: url=https://www.instagram.com/p/DQHEMGPEqWK/?img_index=3&igsh=MWU5YTM3b2JpZzJp
+2025-11-14 11:45:08 - google_genai.models - INFO - AFC is enabled with max remote calls: 10.
+2025-11-14 11:45:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+2025-11-14 11:45:11 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
+2025-11-14 11:45:11 - src.main - INFO - 요청 처리 완료: POST /api/extract-places - 12.7659초
+2025-11-16 14:32:17 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-16 14:32:39 - src.main - INFO - 요청 처리 완료: GET / - 0.0003초
+2025-11-16 14:32:39 - src.main - INFO - 요청 처리 완료: GET /favicon.ico - 0.0003초
+2025-11-16 14:32:42 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0004초
+2025-11-16 14:32:43 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0061초
+2025-11-16 14:52:06 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0014초
+2025-11-16 14:52:06 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0006초
