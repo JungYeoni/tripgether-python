@@ -30,11 +30,9 @@ def get_transcription(state: ExtractionState) -> None:
 
     try: 
         segments, info = model.transcribe(audio_stream, language="ko", beam_size=5)
-
         logger.info(f"감지된 언어: '{info.language}' (정확도: {info.language_probability:.2f})")
 
         full_text = "".join(segment.text for segment in segments)
-
         state['extractedData'].update({'transcriptionText': full_text})
     except Exception as e:
         logger.error(f"STT 변환 중 오류 발생: {str(e)}")
