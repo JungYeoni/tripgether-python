@@ -22,7 +22,7 @@ except Exception as e:
     logger.exception("EasyOCR 리더기 초기화 실패")
 # -----------------------------------------------------
 
-def get_post_text(image_stream: BytesIO) -> str:
+def extract_text_from_image(image_stream: BytesIO) -> str:
     """
     EasyOCR을 통해 인스타그램 게시물 이미지(프레임)에서 텍스트를 추출합니다.
     
