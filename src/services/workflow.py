@@ -17,11 +17,10 @@ from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
 
-
 # =============================================
 # 메인 처리 파이프라인 함수
 # =============================================
-def process_url(state: ExtractionState):
+def run_video_workflow(state: ExtractionState):
     """
     인스타그램 릴스 URL을 입력받아 모든 처리 파이프라인을 실행하고 최종 결과를 반환합니다.
     모든 단계에서 예외 처리를 수행하여 안정성을 확보합니다.
@@ -76,13 +75,13 @@ def process_url(state: ExtractionState):
         raise CustomError(f"파이프라인 처리 실패: {str(e)}")
 
 
-def process_pic(state: ExtractionState):
+def run_image_workflow(state: ExtractionState):
     """
     인스타그램 '사진(포스트/캐러셀)' URL을 입력받아
     이미지 OCR 텍스트와 캡션을 LLM에 전달해 장소 정보를 생성합니다.
     """
     try:
-        # 1) 이미지/캡션 가져오기 (sns_router는 /p/도 BytesIO로 반환하도록 확장되어 있음)
+        # 1) 이미지/캡션 가져오기
         image_stream, caption = sns_router(state)
         if not image_stream:
             raise CustomError("이미지 스트림을 가져오지 못했습니다")
@@ -94,16 +93,19 @@ def process_pic(state: ExtractionState):
             pass
 
         # 2) 이미지 OCR
-        image_text = get_post_text(image_stream) or ""
+        image_text = extract_text_from_image(image_stream) or ""
         logger.info("이미지 텍스트 추출 완료")
 
-        # 3) LLM 가공 (영상 파이프라인과 인터페이스 통일: STT 없음 → 빈 문자열로 전달)
-        transcription = ""           # 사진은 음성이 없으니 빈 값
-        video_transcription = image_text  # LLM 시그니처 맞추기 위해 재사용
+        # 3) LLM 가공 
+        text_sources = {
+            "caption": caption,
+            "ocr": image_text
+            # "stt" 키는 아예 전달하지 않음. 
+        }
 
-        result = get_llm_response(caption, transcription, video_transcription)
-        if not result:
-            raise CustomError("LLM 응답을 받지 못했습니다")
+        result = get_llm_response(text_sources)
+        # if not result:
+        #     raise CustomError("LLM 응답을 받지 못했습니다")
 
         logger.info("이미지 장소 추출 파이프라인 완료")
         return result
