@@ -33,9 +33,23 @@ def process_url(state: ExtractionState):
         - result(str): 릴스의 장소 정보 정리본 문자열
     """
     try:
-        # 1. 비디오/캡션 가져오기
+        # 1. 컨텐츠/캡션 가져오기
         sns_router(state)
         logger.info("비디오 및 캡션 스트림 획득 완료")
+
+        # 이미지인 경우 별도 처리
+        if state['contentType'] == 'image':
+            ocr_list = []
+            for img in state['extractedData']['imageStream']:
+                txt = get_post_text(img)
+                ocr_list.append(txt)
+            ocr_text = "\n".join(ocr_list)
+            state['extractedData'].update({'ocrText': ocr_text})
+            logger.info("이미지 기반 텍스트 추출 완료")
+            # LLM으로 정보 가공
+            get_llm_response(state)
+            logger.info("LLM 응답 완료")
+            return state["result"]
 
         # 2. 오디오 추출하기
         get_audio(state)
@@ -111,7 +125,7 @@ def demo_process(url: str):
     """
     try:
         caption = extract_caption(url)
-        result = get_llm_response(caption)
+        result = get_llm_response_demo(caption)
 
         print(f"결과: {result}")
         if not result:

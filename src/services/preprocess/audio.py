@@ -58,7 +58,7 @@ def get_audio(state: ExtractionState) -> None:
             raise CustomError(f"FFmpeg 오디오 추출 실패: {error_msg}")
 
         # State 업데이트
-        state['extractedData'].update({'audioStream': audio_bytes})
+        state['extractedData'].update({'audioStream': BytesIO(audio_bytes)})
         
         logger.info("오디오 추출 완료")
 

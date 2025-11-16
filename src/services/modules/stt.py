@@ -1,6 +1,8 @@
 """src.modules.models.stt.py
 추출한 오디오를 STT를 이용해 텍스트로 변환합니다.
 """
+import numpy as np
+import tempfile
 import logging
 from io import BytesIO
 from faster_whisper import WhisperModel
@@ -20,11 +22,12 @@ def get_transcription(state: ExtractionState) -> None:
     Returns:
         - full_text(str): 릴스 오디오의 텍스트 변환물
     """
-    audio_stream: BytesIO = state['extractedData']['audioStream']
+    audio_stream = state['extractedData']['audioStream']
 
+    logger.info("Faster-Whisper 모델을 초기화합니다...")
     model = WhisperModel(
-        model_size="small",
-        device="cpu",
+        "small",
+        device="cpu",   # NOTE: GPU 사용 시 "cuda"로 변경
         compute_type="int8"
     )
 

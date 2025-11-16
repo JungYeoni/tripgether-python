@@ -41,7 +41,7 @@ def get_post_text_easyocr(image_stream: BytesIO) -> str:
     Returns:
         - full_text(str): 이미지의 텍스트 추출물, 두 방법 모두 실패 시 빈 문자열 ""을 반환합니다. 
     """
-    easyocr_reader=  easyocr.Reader(['ko', 'en'], gpu=False) # GPU 사용 안 함. (CPU)
+    easyocr_reader=  easyocr.Reader(['ko', 'en'], gpu=False) # NOTE: GPU 사용 안 함. (CPU)
 
     if easyocr_reader is None:
         logger.error("EasyOCR 실패: 리더기가 초기화되지 않았습니다.")

@@ -42,13 +42,12 @@ def scrapfly_client_init():
 # =============================================
 # URL 파싱
 # =============================================
-def extract_youtube_id(state: ExtractionState):
+def extract_youtube_id(url:str):
     """
     유튜브 URL로부터 video_id를 추출합니다.
     /shorts/, /watch?v=, youtu.be 세 가지 패턴을 모두 지원합니다.
     """
     # Load URL
-    url = state.get('snsUrl')
     parsed = urlparse(url)
 
     # /shorts/ 패턴
@@ -63,13 +62,12 @@ def extract_youtube_id(state: ExtractionState):
         raise ValueError("유효한 유튜브 URL이 아닙니다. (/shorts/, /watch/ 형식을 지원합니다)")
 
 
-def extract_instagram_id(state: ExtractionState):
+def extract_instagram_id(url: str) -> str:
     """
     인스타그램 URL로부터 shortcode(ID)를 추출합니다.
     /reel/, /reels/, /tv/, /p/ 네 가지 패턴을 모두 지원합니다.
     """
     # Load URL
-    url = state.get('snsUrl')
     parsed = urlparse(url)
     
     prefix_list = ['/reel/', '/reels/', '/tv/', '/p/']
@@ -96,7 +94,7 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         - video_stream(BytesIO): 릴스 영상 인메모리 바이너리 파일
         - caption_txt(str): 릴스 본문 캡션 문자열
     """
-    url = state.get('sourceUrl')
+    url = state.get('snsUrl')
 
     client = scrapfly_client_init()
 
@@ -174,28 +172,19 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     
 
 #NOTE: 이미지 전용 다운로드 함수 추가
-def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[BytesIO | None, str]:
+def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] | None, str]:
     """
-    Instagram 이미지(/p/) 게시물에서 '단일' 이미지를 BytesIO로 반환.
-    - 캐러셀은 ?img_index=K(1-based) 지원, 없으면 첫 장(1)
+    Instagram 이미지(/p/) 게시물에서 모든 이미지를 BytesIO로 반환.
+    - 캐러셀은 모든 이미지 다운로드
     - ScrapFly GraphQL로 display_url/sidecar를 추출
-    Returns: (image_stream: BytesIO | None, caption_txt: str)
+    Returns: (image_streams: list[BytesIO] | None, caption_txt: str)
     """
-    url = state.get('sourceUrl')
+    url = state.get('snsUrl')
 
     client = scrapfly_client_init()
     if not client:
         logger.error("ScrapFly 클라이언트 초기화 실패")
         return None, ""
-
-    def _get_img_index(u: str) -> int:
-        q = parse_qs(urlparse(u).query)
-        if "img_index" in q and q["img_index"]:
-            try:
-                return max(1, int(q["img_index"][0]))  # 1-based
-            except ValueError:
-                return 1
-        return 1
 
     logger.info(f"ScrapFly로 이미지 처리 시작: {url}")
     try:
@@ -215,16 +204,39 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[BytesIO | None
             headers={
                 "content-type": "application/x-www-form-urlencoded",
                 "x-ig-app-id": settings.INSTAGRAM_APP_ID,
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             },
             asp=True,
             country="US"
         ))
 
-        data = json.loads(result.content)
+        # ✅ 응답 디버깅 로깅 추가
+        logger.info(f"ScrapFly 응답 상태: {result.status_code if hasattr(result, 'status_code') else 'N/A'}")
+        
+        # ✅ bytes를 문자열로 변환
+        if isinstance(result.content, bytes):
+            content_str = result.content.decode('utf-8')
+        else:
+            content_str = result.content
+        
+        # ✅ 응답 내용 일부 로깅 (디버깅용)
+        logger.info(f"응답 내용 (처음 500자): {content_str[:500]}")
+        
+        # ✅ JSON 파싱 전에 검증
+        if not content_str or not content_str.strip().startswith('{'):
+            logger.error(f"유효하지 않은 JSON 응답: {content_str[:200]}")
+            return None, ""
+        
+        # JSON 파싱
+        data = json.loads(content_str)
+        
+        # ✅ GraphQL 에러 체크
+        if "errors" in data:
+            logger.error(f"GraphQL 에러: {data['errors']}")
+            return None, ""
+        
         media = data.get("data", {}).get("xdt_shortcode_media")
         if not media:
-            logger.error("GraphQL 응답에 media 없음")
+            logger.error(f"GraphQL 응답에 media 없음. 응답: {data}")
             return None, ""
 
         # 캡션
@@ -245,35 +257,48 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[BytesIO | None
             for e in sidecar["edges"]:
                 node = e.get("node", {})
                 u = node.get("display_url") or node.get("thumbnail_src")
-                if u: image_urls.append(u)
+                if u: 
+                    image_urls.append(u)
         else:
             u = media.get("display_url") or media.get("thumbnail_src")
-            if u: image_urls.append(u)
+            if u: 
+                image_urls.append(u)
 
         if not image_urls:
             logger.error(f"[{shortcode}] 이미지 URL을 찾지 못했습니다")
             return None, caption
 
-        # 캐러셀 인덱스 선택 (1-based → 0-based)
-        idx1 = _get_img_index(url)
-        i = max(0, min(len(image_urls) - 1, idx1 - 1))
-        pick = image_urls[i]
+        # ✅ 모든 이미지 다운로드
+        streams = []
+        for idx, img_url in enumerate(image_urls):
+            try:
+                r = requests.get(img_url, timeout=15, headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Referer": "https://www.instagram.com/",
+                })
+                r.raise_for_status()
+                stream = BytesIO(r.content)
+                stream.seek(0)
+                streams.append(stream)
+                logger.info(f"[{shortcode}] 이미지 {idx+1}/{len(image_urls)} 다운로드 완료")
+            except Exception as e:
+                logger.warning(f"[{shortcode}] 이미지 {idx+1} 다운로드 실패: {e}")
+                continue
+        
+        if not streams:
+            logger.error(f"[{shortcode}] 모든 이미지 다운로드 실패")
+            return None, caption
 
-        # 반드시 UA를 포함해서 요청
-        r = requests.get(pick, timeout=15, headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Referer": "https://www.instagram.com/",
-        })
-        r.raise_for_status()
-        stream = BytesIO(r.content)
-        stream.seek(0)
+        logger.info(f"[{shortcode}] 총 {len(streams)}/{len(image_urls)}개 이미지 다운로드 성공")
+        return streams, caption
 
-        logger.info(f"[{shortcode}] 이미지 다운로드 성공 (idx={i+1}/{len(image_urls)})")
-        return stream, caption
-
+    except json.JSONDecodeError as e:
+        logger.exception(f"JSON 파싱 실패: {e}")
+        return None, ""
     except Exception as e:
         logger.exception("예기치 않은 오류 발생")
         return None, ""
+
 
 
 def get_instagram_content_galleydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
@@ -289,7 +314,7 @@ def get_instagram_content_galleydl(state: ExtractionState) -> tuple[BytesIO | No
     Returns:
         (stream: BytesIO, caption_txt: str)
     """
-    url = state.get('sourceUrl')
+    url = state.get('snsUrl')
 
     def _get_img_index(u: str) -> int | None:
         q = parse_qs(urlparse(u).query)
@@ -389,7 +414,7 @@ def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None,
       (여러 장이면 ?img_index=K를 존중; 없으면 첫 장)
     Returns: (stream: BytesIO | None, caption_txt: str)
     """
-    url = state.get('sourceUrl')
+    url = state.get('snsUrl')
 
     def _media_type(u: str) -> str:
         path = urlparse(u).path.lower()
@@ -557,7 +582,7 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         video_stream (BytesIO): 숏츠 영상 (메모리 내 mp4)
         caption_txt (str): 제목 + 설명 텍스트
     """
-    url = state.get('sourceUrl')
+    url = state.get('snsUrl')
     logger.info(f"YouTube 숏츠 처리 시작: {url}")
 
     try:

@@ -37,6 +37,16 @@ def extract_places_robust(
     logger.info(f"데모용 장소 추출 요청: url={request.snsUrl}")
 
     state = ExtractionState()
+    state: ExtractionState = {
+        'contentId': 'place-uuid-123',
+        'snsUrl': 'https://www.instagram.com/reel/ABC123/',
+        'snsPlatform': '',
+        'contentType': '',
+        'authorName': '',
+        'authorHandle': '',
+        'extractedData': {},
+        'result': []
+    }
     state.update({'contentId': request.contentId})
     state.update({'snsUrl': request.snsUrl})
 

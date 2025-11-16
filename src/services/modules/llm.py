@@ -16,9 +16,9 @@ logger = logging.getLogger(__name__)
 # Prompt 완성 함수
 def get_llm_prompt(state: ExtractionState):
     extracted_data = state.get('extractedData')
-    caption_text = extracted_data["captionText"]
-    transcription_text = extracted_data['transcriptionText']
-    ocr_text = extracted_data['ocrText']
+    caption_text = extracted_data.get("captionText", "")
+    transcription_text = extracted_data.get('transcriptionText', "")
+    ocr_text = extracted_data.get('ocrText', "")
 
     context = f"""
     ### 게시물 본문 텍스트
@@ -66,7 +66,7 @@ def get_llm_response(state: ExtractionState) -> None:
     result = PlaceExtractionDictList.model_validate_json(response.text)
     print(result)
     
-    state.update({'reult': result})
+    state.update({'result': result})
 
 
 # =============================================

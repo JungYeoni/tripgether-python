@@ -39,6 +39,11 @@ def type_router(state: ExtractionState) -> None:
     try:
         if sns_platform == 'youtube':
             stream, caption = get_youtube_content(state)
+            # State 업데이트
+            state['extractedData'].update({
+                'contentStream': stream,
+                'captionText': caption
+            })
         
         elif sns_platform == 'instagram':
             if content_type == 'image':
@@ -50,24 +55,27 @@ def type_router(state: ExtractionState) -> None:
                 if not stream:
                     # yt-dlp 마지막 폴백
                     stream, caption = get_instagram_content_ytdlp(state)
+                # State 업데이트
+                state['extractedData'].update({
+                    'imageStream': stream,
+                    'captionText': caption
+                })
             
             elif content_type == 'video':
                 # yt-dlp → gallery-dl 순서
                 stream, caption = get_instagram_content_ytdlp(state)
                 if not stream:
                     stream, caption = get_instagram_content_galleydl(state)
+                # State 업데이트
+                state['extractedData'].update({
+                    'contentStream': stream,
+                    'captionText': caption
+                })
             else:
                 raise CustomError(f"지원하지 않는 타입입니다: {content_type}")
         
         else:
             raise CustomError(f"지원하지 않는 플랫폼입니다: {sns_platform}")
-        
-        # State 업데이트
-        state['extractedData'].update({
-            'contentStream': stream,
-            'captionText': caption
-        })
-    
     except CustomError:
         raise  # CustomError는 그대로 전달
     except Exception as e:
