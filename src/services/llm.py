@@ -7,10 +7,9 @@ from google import genai
 
 from src.core.config import settings
 from src.models.extraction_state import ExtractionState
-from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models.place_extraction_dict import PlaceExtractionDictList
 
 logger = logging.getLogger(__name__)
-
 
 
 # =============================================
