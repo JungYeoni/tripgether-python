@@ -10,9 +10,7 @@ from src.services.preprocess.audio import get_audio
 from src.services.stt import get_transcription
 from src.services.llm import get_llm_response
 from src.services.ocr import get_post_text
-from src.services.preprocess.video import get_video_dimensions
-from src.services.preprocess.video import extract_unique_subtitle_frames
-from src.services.preprocess.video import calculate_roi_coordinates
+from src.services.preprocess.video import get_video
 from src.services.preprocess.demo_download import extract_caption # NOTE: 데모용
 from src.models import ExtractionState
 from src.core.exceptions import CustomError
@@ -57,53 +55,10 @@ def process_url(state: ExtractionState):
         state.update({'extractedData': {'transcriptionText': transcription}})
         logger.info("음성 텍스트 변환 완료")
 
-        # 비디오 스트림 처음으로 되돌림
-        # video_stream.seek(0) <- 삭제 (get_video_dimensions에서 진행)
-
-        # 4-1. ROI 좌표 추출
-        video_width, video_height = get_video_dimensions(video_stream)
-        if video_width is None:
-            raise CustomError("비디오 크기를 분석하지 못했습니다 (ffprobe 오류)")
-        
-        # ----- 설정값은 workflow에서 결정합니다. -----
-        ROI_Y_START_PERCENT = 0.60 # 하단 40% 시작 지점
-        ROI_HEIGHT_PERCENT = 0.40 # 높이 40%
-        SAMPLE_FPS = 2
-        HASH_THRESHOLD = 10 # 5-> 10으로 값을 올림 
-        # --------------------------------------------- 
-
-        # 4-2. 관심 영역 설정 (roi_rect 계산)
-        roi_rect = calculate_roi_coordinates(
-            video_width,
-            video_height,
-            ROI_Y_START_PERCENT,
-            ROI_HEIGHT_PERCENT
-        )
-
-        # 비디오 스트림 처음으로 되돌림 (크기 분석 시 사용했으므로)
-        # video_stream.seek(0) <- 삭제 (extract_unique_subtilte에서 진행)
-
-
-        # 4-3. 비디오 프레임 추출 
-        unique_image_frames = extract_unique_subtitle_frames(
-            video_stream, 
-            roi_rect = roi_rect,
-            sample_fps = SAMPLE_FPS,
-            hash_threshold=HASH_THRESHOLD
-        )
-
-        # 4-4. 비디오 프레임에서 텍스트 추출(OCR)
-        logger.info(f"{len(unique_image_frames)}개의 프레임에서 OCR 텍스트 추출 중")
-        ocr_text_list = []
-
-        for timestamp, frame_stream in unique_image_frames:
-            text_from_frame = get_post_text(frame_stream)
-            if text_from_frame:
-                ocr_text_list.append(text_from_frame)
-
-        # 추출된 모든 텍스트 하나의 문자열로 결합 (공백으로 구분)
-        video_transcription = " ".join(ocr_text_list)
-        logger.info("비디오 텍스트 추출 완료")
+        # 4. 비디오 OCR 텍스트 추출
+        video_transcription = get_video(video_stream)
+        state["extractedData"]["ocrText"] = video_transcription
+        logger.info("영상 기반 텍스트 추출 완료")
 
         # 5. LLM으로 정보 가공
         result = get_llm_response(caption, transcription, video_transcription)
