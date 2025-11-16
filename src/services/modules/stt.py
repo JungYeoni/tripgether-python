@@ -4,11 +4,13 @@
 import logging
 from io import BytesIO
 from faster_whisper import WhisperModel
+from src.models import ExtractionState
+from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
 
 
-def get_transcription(audio_stream: BytesIO) -> str:
+def get_transcription(state: ExtractionState) -> None:
     """
     Faster-Whisper 모델을 사용해 오디오 파일을 텍스트로 변환합니다.
 
@@ -18,6 +20,7 @@ def get_transcription(audio_stream: BytesIO) -> str:
     Returns:
         - full_text(str): 릴스 오디오의 텍스트 변환물
     """
+    audio_stream: BytesIO = state['extractedData']['audioStream']
 
     model_size = "small"
     
@@ -32,4 +35,5 @@ def get_transcription(audio_stream: BytesIO) -> str:
     logger.info(f"감지된 언어: '{info.language}' (정확도: {info.language_probability:.2f})")
 
     full_text = "".join(segment.text for segment in segments)
-    return full_text
+    
+    state['extractedData'].update({'transcriptionText': full_text})
