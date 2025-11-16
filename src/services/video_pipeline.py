@@ -1,0 +1,69 @@
+from src.services.preprocess.video import (
+    get_video_dimensions,
+    calculate_roi_coordinates,
+    extract_unique_subtitle_frames
+)
+from src.services.ocr import get_post_text
+from src.core.exceptions import CustomError
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+# =============================================
+# step functions (영상 분석 단계)
+# =============================================
+def step_video_dimension(video_stream):
+    return get_video_dimensions(video_stream)
+
+def step_roi(video_width, video_height):
+        ROI_Y_START_PERCENT = 0.60 # 하단 40% 시작 지점
+        ROI_HEIGHT_PERCENT = 0.40 # 높이 40%
+        return calculate_roi_coordinates(
+            video_width,
+            video_height,
+            ROI_Y_START_PERCENT,
+            ROI_HEIGHT_PERCENT
+        ) 
+
+def step_extract_frames(video_stream, roi_rect):
+    SAMPLE_FPS = 2
+    HASH_THRESHOLD = 10
+    return extract_unique_subtitle_frames(
+        video_stream,
+        roi_rect, 
+        sample_fps=SAMPLE_FPS,
+        hash_threshold=HASH_THRESHOLD
+    )
+    
+def step_ocr_frames(unique_image_frames):
+    texts = []
+    for t, frame in unique_image_frames:
+        txt = get_post_text(frame)
+        if txt:
+            texts.append(txt)
+    return " ".join(texts)
+
+def run_video_pipeline(video_stream: BytesIO) -> str:
+    try:
+        logger.info("영상 크기 분석 중...")
+        video_width, video_height = step_video_dimension(video_stream)
+        if video_width is None:
+            raise CustomError("ffprobe로 영상 크기를 분석하지 못했습니다.")
+
+
+        logger.info("ROI 계산 중...")
+        roi_rect = step_roi(video_width, video_height)
+
+    
+        logger.info("의미 있는 프레임 추출 중...")
+        unique_frames = step_extract_frames(video_stream, roi_rect)
+
+        logger.info(f"({len(unique_frames)}개 프레임)에서 OCR 추출 중...")
+        video_text = step_ocr_frames(unique_frames)
+
+        return video_text
+    
+    except Exception as e:
+        logger.exception("영상 분석 파이프라인 실패")
+        raise CustomError(f"영상 분석 실패: {str(e)}")
