@@ -7,9 +7,9 @@ from io import BytesIO
 
 from src.services.content_router import sns_router
 from src.services.preprocess.audio import get_audio
-from src.services.stt import get_transcription
-from src.services.llm import get_llm_response
-from src.services.ocr import get_post_text
+from src.services.modules.stt import get_transcription
+from src.services.modules.llm import get_llm_response
+from src.services.modules.ocr import get_post_text
 from src.services.preprocess.video import get_video
 from src.services.preprocess.demo_download import extract_caption # NOTE: 데모용
 from src.models import ExtractionState

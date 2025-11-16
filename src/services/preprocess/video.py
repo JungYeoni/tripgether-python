@@ -18,7 +18,7 @@ from typing import List, Tuple
 from PIL import Image
 import imagehash
 import logging
-from src.services.ocr import get_post_text
+from src.services.modules.ocr import get_post_text
 from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
@@ -139,7 +139,6 @@ def extract_unique_subtitle_frames(
     sample_fps: int = 2,
     hash_threshold: int = 5
 ) -> List[Tuple[float, BytesIO]]:
-    
     """
     관심 영역(ROI)의 시각적 변화를 감지하여 자막이 변경된 것으로 추정되는 전체 프레임을 추출합니다.
 
@@ -222,7 +221,6 @@ def extract_unique_subtitle_frames(
 def extract_video_dimensions_from_stream(video_stream: BytesIO):
     return extract_video_dimensions(video_stream)
 
-
 def calculate_roi(video_width: int, video_height: int):
     return calculate_roi_coordinates(
         video_width,
@@ -231,7 +229,6 @@ def calculate_roi(video_width: int, video_height: int):
         ROI_HEIGHT_PERCENT
     )
 
-
 def extract_unique_frames(video_stream: BytesIO, roi_rect):
     return extract_unique_subtitle_frames(
         video_stream,
@@ -239,7 +236,6 @@ def extract_unique_frames(video_stream: BytesIO, roi_rect):
         sample_fps=SAMPLE_FPS,
         hash_threshold=HASH_THRESHOLD
     )
-
 
 def extract_text_from_frames(unique_image_frames):
     ocr_texts = []
