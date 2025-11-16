@@ -3,7 +3,7 @@
 """
 from typing import TypedDict
 from src.models.extracted_data_dict import ExtractedDataDict
-from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 
 class ExtractionState(TypedDict):
     """
@@ -11,26 +11,23 @@ class ExtractionState(TypedDict):
 
     Snippet
     {
-        "extractionId": "place-uuid-1",
-        "sourceUrl": "https://www.instagram.com/reel/ABC123/",
+        "contentId": "place-uuid-1",
+        "snsUrl": "https://www.instagram.com/reel/ABC123/",
         "siteDomain": "instagram",
         "fileType": "video",
         "authorName": "Tripgether Official",
         "authorHandle": "@tripgether_official",
         "extractedData": {
-            "videoStream": b'...',
+            "contentStream": b'...',
             "captionText": "여행 중 만난 맛집!",
             "audioStream": b'...',
             "transcriptionText": "안녕하세요 여러분...",
             "ocrText": "특별 할인 행사 중!"
         },
         "result": [{
-            "id": "place-uuid-1",
             "name": "명동 교자",
             "address": "서울특별시 중구 명동길 29",
             "description": "칼국수와 만두로 유명한 맛집",
-            "latitude": 37.5635,
-            "longitude": 126.9850
         }]
     }
     """

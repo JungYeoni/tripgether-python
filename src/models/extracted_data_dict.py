@@ -16,4 +16,3 @@ class ExtractedDataDict(TypedDict):
     audioStream: bytes
     transcriptionText: str
     ocrText: str
-
