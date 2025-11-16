@@ -1,6 +1,8 @@
 """src.modules.models.llm
 콘텐츠의 텍스트 데이터를 기반으로 LLM을 통해 장소 정보를 구조적으로 추출합니다.
 """
+import logging
+from src.core.exceptions import CustomError
 import json
 from google import genai
 from src.core.config import settings
@@ -40,19 +42,30 @@ from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionD
 """
 workflow.py에 맞게 수정
 """
-def build_context(caption: str, transcription: str, ocr_text: str) -> str:
-    return f"""
-[Caption]
-{caption}
 
-[Speech-To-Text]
-{transcription}
+logger = logging.getLogger(__name__)
 
-[Video-OCR]
-{ocr_text}
-""".strip()
+# 입력 프롬프트 설정값 
+CONTEXT_LABELS = {
+    "caption": "Caption",        
+    "stt": "Speech-To-Text", 
+    "ocr": "Video-OCR"       
+}
 
-def get_llm_response(caption: str, transcription: str, ocr_text: str):
+def build_context(text_sources: dict[str, str]) -> str:
+    context_parts = []
+
+    for key, label in CONTEXT_LABELS.items():
+        text = text_sources.get(key)
+    
+        if text:
+            context_parts.append(f"[{label}]\n{text}")
+    if not context_parts:
+        return None
+    return "\n\n".join(context_parts)
+
+
+def get_llm_response(text_sources: dict[str, str]) -> PlaceExtractionDictList:
     """
     caption, transcription, OCR 세 가지 입력을 받아
     PlaceExtractionDictList JSON 구조로 반환합니다.
@@ -60,7 +73,12 @@ def get_llm_response(caption: str, transcription: str, ocr_text: str):
     client = genai.Client(api_key=settings.GOOGLE_API_KEY)
 
     # 1. 하나의 문맥으로 합치기
-    context = build_context(caption, transcription, ocr_text)
+    context = build_context(text_sources)
+
+    if context is None:
+        logger.error("LLM 호출 실패: 입력된 텍스트 소스가 모두 비어있습니다. ")
+        raise CustomError("LLM에 전달할 텍스트 소스가 없습니다. (caption, stt, ocr 모두 비어있음)")
+
 
     # 2. LM 프롬프트 생성
     prompt = f"""
