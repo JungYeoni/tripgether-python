@@ -67,7 +67,12 @@ def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]
         return None, None
 
 
-def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
+def calculate_roi_coordinates(
+        video_width: int,
+        video_height: int,
+        y_start_percent: float,
+        height_percent: float
+    ) ->Tuple[int, int, int, int]:
     """
     비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
 
@@ -86,36 +91,6 @@ def calculate_roi_coordinates(video_width: int, video_height: int, y_start_perce
     roi_h = int(video_height * height_percent)
 
     return (roi_x, roi_y, roi_w, roi_h)
-
-def get_video_dimensions(reel_url: str) -> tuple[int, int]:
-    """
-    ffprobe를 사용하여 비디오의 너비와 높이를 반환하고, 실패 시 상세 오류를 출력합니다.
-
-    Args: 
-        
-    Return: 
-    """
-
-    logger.info("영상 크기 분석 시도 중...")
-    cmd = [
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", reel_url 
-    ]
-    try:
-        result = subprocess.check_output(cmd, stderr=subprocess.PIPE).decode('utf-8').strip()
-        w, h = map(int, result.split('x'))
-        return w, h
-    
-    # --- 핵심 수정 부분 ---
-    except FileNotFoundError:
-        logger.error("심각한 오류: 'FileNotFoundError' 발생. 파이썬이 'ffprobe.exe' 파일을 찾지 못했습니다. ffmpeg은 찾았지만 ffprobe는 못 찾는 경우입니다.")
-        return None, None
-    except subprocess.CalledProcessError as e:
-        logger.error(f"심각한 오류: 'CalledProcessError' 발생. ffprobe가 실행은 되었지만, 오류를 내며 종료되었습니다 (오류 코드: {e.returncode}). ffprobe 오류 메시지: {e.stderr.decode('utf-8')}")
-        return None, None
-    except Exception as e:
-        logger.exception(f"심각한 오류: 예상치 못한 오류 발생 - {type(e).__name__}")
-        return None, None
 
 
 def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
@@ -137,6 +112,7 @@ def calculate_roi_coordinates(video_width: int, video_height: int, y_start_perce
     roi_h = int(video_height * height_percent)
 
     return (roi_x, roi_y, roi_w, roi_h)
+
 
 def extract_unique_subtitle_frames(
     video_stream: BytesIO,
