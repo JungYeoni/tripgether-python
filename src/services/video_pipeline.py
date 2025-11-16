@@ -9,7 +9,7 @@ from src.services.preprocess.video import (
     calculate_roi_coordinates,
     extract_unique_subtitle_frames
 )
-from src.services.ocr import get_post_text
+from src.services.ocr import extract_text_from_image
 from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
@@ -51,10 +51,10 @@ def extract_unique_frames(video_stream: BytesIO, roi_rect):
 def extract_text_from_frames(unique_image_frames):
     texts = []
     for t, frame in unique_image_frames:
-        txt = get_post_text(frame)
+        txt = extract_text_from_image(frame)
         if txt:
             texts.append(txt)
-    return " ".join(texts)
+    return "/n".join(texts)
 
 
 # =============================================
