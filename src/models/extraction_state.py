@@ -33,8 +33,8 @@ class ExtractionState(TypedDict):
     """
     contentId: str # 장소 추출 고유 ID
     snsUrl: str # 원본 URL
-    siteDomain: str # 플랫폼 도메인 (예: "instagram", "youtube")
-    fileType: str # 파일 유형 (예: "video", "image")
+    snsPlatform: str # 플랫폼 도메인 (예: "instagram", "youtube")
+    contentType: str # 파일 유형 (예: "video", "image")
     authorName: str # 게시자 이름 (예: "Tripgether Official")
     authorHandle: str  # 게시자 아이디 또는 핸들 (예: "@tripgether_official")
     extractedData: ExtractedDataDict # 추출된 데이터 딕셔너리

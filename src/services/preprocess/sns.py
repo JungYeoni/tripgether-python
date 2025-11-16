@@ -47,11 +47,9 @@ def extract_youtube_id(state: ExtractionState):
     유튜브 URL로부터 video_id를 추출합니다.
     /shorts/, /watch?v=, youtu.be 세 가지 패턴을 모두 지원합니다.
     """
-    url = state.get('sourceUrl')
+    # Load URL
+    url = state.get('snsUrl')
     parsed = urlparse(url)
-
-    # Youtube는 무조건 비디오
-    state.update({'fileType': 'video'})
 
     # /shorts/ 패턴
     if "shorts" in parsed.path:
@@ -64,29 +62,27 @@ def extract_youtube_id(state: ExtractionState):
     else:
         raise ValueError("유효한 유튜브 URL이 아닙니다. (/shorts/, /watch/ 형식을 지원합니다)")
 
+
 def extract_instagram_id(state: ExtractionState):
     """
     인스타그램 URL로부터 shortcode(ID)를 추출합니다.
     /reel/, /reels/, /p/ 세 가지 패턴을 모두 지원합니다.
     """
-    url = state.get('sourceUrl')
+    # Load URL
+    url = state.get('snsUrl')
     parsed = urlparse(url)
     
     # /reel/ 패턴
     if "/reel/" in parsed.path:
-        state.update({'fileType': 'video'})
         return parsed.path.split("/reel/")[1].split("/")[0].split("?")[0]
     # /reels/ 패턴
     elif "/reels/" in parsed.path:
-        state.update({'fileType': 'video'})
         return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
     # /tv/ 패턴 (영상 게시물)
     elif "/tv/" in parsed.path:
-        state.update({'fileType': 'video'})
         return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
     # /p/ 패턴 (게시물/캐러셀)
     elif "/p/" in parsed.path:
-        state.update({'fileType': 'image'})
         return parsed.path.split("/p/")[1].split("/")[0].split("?")[0]
     else:
         raise ValueError("유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)")
