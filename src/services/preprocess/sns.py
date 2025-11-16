@@ -66,24 +66,17 @@ def extract_youtube_id(state: ExtractionState):
 def extract_instagram_id(state: ExtractionState):
     """
     인스타그램 URL로부터 shortcode(ID)를 추출합니다.
-    /reel/, /reels/, /p/ 세 가지 패턴을 모두 지원합니다.
+    /reel/, /reels/, /tv/, /p/ 네 가지 패턴을 모두 지원합니다.
     """
     # Load URL
     url = state.get('snsUrl')
     parsed = urlparse(url)
     
-    # /reel/ 패턴
-    if "/reel/" in parsed.path:
-        return parsed.path.split("/reel/")[1].split("/")[0].split("?")[0]
-    # /reels/ 패턴
-    elif "/reels/" in parsed.path:
-        return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
-    # /tv/ 패턴 (영상 게시물)
-    elif "/tv/" in parsed.path:
-        return parsed.path.split("/reels/")[1].split("/")[0].split("?")[0]
-    # /p/ 패턴 (게시물/캐러셀)
-    elif "/p/" in parsed.path:
-        return parsed.path.split("/p/")[1].split("/")[0].split("?")[0]
+    prefix_list = ['/reel/', '/reels/', '/tv/', '/p/']
+    for prefix in prefix_list:
+        if prefix in parsed.path:
+            short_code = parsed.path.split(prefix)[1].split("/")[0].split("?")[0]
+            return short_code
     else:
         raise ValueError("유효한 인스타그램 URL이 아닙니다. (/reel/, /reels/, /p/ 형식을 지원합니다)")
 
