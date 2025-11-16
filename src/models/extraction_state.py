@@ -3,8 +3,7 @@
 """
 from typing import TypedDict
 from src.models.extracted_data_dict import ExtractedDataDict
-from src.models.llm_extraction_dict import PlaceExtractionDict
-
+from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 
 class ExtractionState(TypedDict):
     """
@@ -35,12 +34,12 @@ class ExtractionState(TypedDict):
         }]
     }
     """
-    extractionId: str # 장소 추출 고유 ID
-    sourceUrl: str # 원본 URL
+    contentId: str # 장소 추출 고유 ID
+    snsUrl: str # 원본 URL
     siteDomain: str # 플랫폼 도메인 (예: "instagram", "youtube")
     fileType: str # 파일 유형 (예: "video", "image")
     authorName: str # 게시자 이름 (예: "Tripgether Official")
     authorHandle: str  # 게시자 아이디 또는 핸들 (예: "@tripgether_official")
     extractedData: ExtractedDataDict # 추출된 데이터 딕셔너리
-    result: list[PlaceExtractionDict] # LLM을 통해 추출된 장소 정보 리스트
+    result: PlaceExtractionDictList # LLM을 통해 추출된 장소 정보 리스트
 

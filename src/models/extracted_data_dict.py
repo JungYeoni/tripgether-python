@@ -11,7 +11,7 @@ class ExtractedDataDict(TypedDict):
     total=False로 설정하여 모든 필드를 선택적으로 만듭니다.
     파이프라인 진행에 따라 점진적으로 필드가 채워집니다.
     """
-    videoStream: bytes
+    contentStream: bytes
     captionText: str
     audioStream: bytes
     transcriptionText: str
