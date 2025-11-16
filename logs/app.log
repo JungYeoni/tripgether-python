@@ -1272,3 +1272,4 @@ TypeError: get_response_demo() got an unexpected keyword argument 'transcription
 2025-11-13 05:38:15 - root - INFO - 로깅 시스템 초기화 완료
 2025-11-13 05:51:14 - root - INFO - 로깅 시스템 초기화 완료
 2025-11-13 06:03:22 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-13 06:40:22 - root - INFO - 로깅 시스템 초기화 완료
