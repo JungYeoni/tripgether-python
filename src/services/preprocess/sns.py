@@ -174,7 +174,7 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     
 
 #NOTE: 이미지 전용 다운로드 함수 추가
-def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
+def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     Instagram 이미지(/p/) 게시물에서 '단일' 이미지를 BytesIO로 반환.
     - 캐러셀은 ?img_index=K(1-based) 지원, 없으면 첫 장(1)
@@ -276,7 +276,7 @@ def get_instagram_image_content(state: ExtractionState) -> tuple[BytesIO | None,
         return None, ""
 
 
-def get_instagram_content_alt(state: ExtractionState) -> tuple[BytesIO | None, str]:
+def get_instagram_content_galleydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     gallery-dl을 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
     - 릴스(/reel, /reels) 및 IGTV(/tv): mp4 비디오 반환

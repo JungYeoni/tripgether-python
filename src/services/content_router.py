@@ -5,11 +5,10 @@ import logging
 from urllib.parse import urlparse
 
 from src.services.preprocess.sns import(
-    get_instagram_content,
     get_youtube_content,
-    get_instagram_content_ytdlp,
-    get_instagram_image_content,
-    get_instagram_content_alt
+    get_instagram_image_scrapfly,
+    get_instagram_content_galleydl,
+    get_instagram_content_ytdlp
 )
 
 from src.models import ExtractionState
@@ -21,45 +20,59 @@ logger = logging.getLogger(__name__)
 # =============================================
 # Content Type 별 라우팅 함수
 # =============================================
-def type_router(state: ExtractionState):
+def type_router(state: ExtractionState) -> None:
     """
-    Instagram의 Video, Image에 따른 분기
+    Instagram의 Video, Image에 따른 분기하여 state를 직접 업데이트합니다.
+    
+    Args:
+        state: ExtractionState 객체 (직접 수정됨)
+    
+    Returns:
+        None
     """
     sns_platform = state.get('snsPlatform')
     content_type = state.get('contentType')
-
+    
+    stream = None
+    caption = ""
+    
     try:
         if sns_platform == 'youtube':
-            return get_youtube_content(state)
-
+            stream, caption = get_youtube_content(state)
+        
         elif sns_platform == 'instagram':
             if content_type == 'image':
-              # ScrapFly 이미지 우선
-              stream, caption = get_instagram_image_content(state)
-              if stream:
-                  return stream, caption
-    
-              # gallery-dl 폴백
-              stream, caption = get_instagram_content_alt(state)
-              if stream:
-                  return stream, caption
-    
-              # yt-dlp 마지막 폴백
-              return get_instagram_content_ytdlp(state)
-
-            # /reel/, /reels/, /tv/ (영상 게시물)
+                # ScrapFly 이미지 우선
+                stream, caption = get_instagram_image_scrapfly(state)
+                if not stream:
+                    # gallery-dl 폴백
+                    stream, caption = get_instagram_content_galleydl(state)
+                if not stream:
+                    # yt-dlp 마지막 폴백
+                    stream, caption = get_instagram_content_ytdlp(state)
+            
             elif content_type == 'video':
                 # yt-dlp → gallery-dl 순서
                 stream, caption = get_instagram_content_ytdlp(state)
-                if stream:
-                    return stream, caption
-                return get_instagram_content_alt(state)
+                if not stream:
+                    stream, caption = get_instagram_content_galleydl(state)
+            else:
+                raise CustomError(f"지원하지 않는 타입입니다: {content_type}")
         
         else:
-            raise CustomError(f"지원하지 않는 타입입니다: {content_type}")
-    except:
-        raise
-
+            raise CustomError(f"지원하지 않는 플랫폼입니다: {sns_platform}")
+        
+        # State 업데이트
+        state['extractedData'].update({
+            'contentStream': stream,
+            'captionText': caption
+        })
+    
+    except CustomError:
+        raise  # CustomError는 그대로 전달
+    except Exception as e:
+        logger.exception(f"콘텐츠 추출 중 오류 발생: {e}")
+        raise CustomError(f"콘텐츠 추출 실패: {str(e)}")
 
 
 # =============================================
@@ -98,10 +111,10 @@ def sns_router(state: ExtractionState):
             state.update({'contentType': 'image'})
         # /reel/, /reels/, /tv/ (영상 게시물)
         elif "/reel/" in path or "/reels/" in path or "/tv/" in path:
-            state.update({'contentId': 'video'})
+            state.update({'contentType': 'video'})
     
     # 그 외
     else:
         raise CustomError(f"지원하지 않는 플랫폼입니다: {domain}")
     
-    return type_router(state)
+    type_router(state)
