@@ -106,7 +106,7 @@ def process_url(state: ExtractionState):
         logger.info("비디오 텍스트 추출 완료")
 
         # 5. LLM으로 정보 가공
-        result = get_response(caption, transcription, video_transcription)
+        result = get_llm_response(caption, transcription, video_transcription)
         if not result:
             raise CustomError("LLM 응답을 받지 못했습니다")
 
