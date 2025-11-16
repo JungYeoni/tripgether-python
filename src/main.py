@@ -20,6 +20,11 @@ app = FastAPI(
 )
 
 
+# 라우터 등록
+app.include_router(place_router)
+app.include_router(demo_router)
+
+
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     """요청 처리 시간 측정 미들웨어"""
@@ -36,11 +41,6 @@ async def add_process_time_header(request: Request, call_next):
     )
 
     return response
-
-
-# 라우터 등록
-app.include_router(place_router)
-app.include_router(demo_router)
 
 
 @app.get("/health")
