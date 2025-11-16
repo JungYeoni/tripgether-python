@@ -3,8 +3,7 @@
 """
 from pydantic import BaseModel, Field
 from uuid import UUID
-from typing import Optional, List
-from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models.place_extraction_dict import PlaceExtractionDictList
 
 
 class PlaceExtractionResponse(BaseModel):
