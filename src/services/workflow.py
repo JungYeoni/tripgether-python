@@ -37,7 +37,7 @@ def process_url(state: ExtractionState):
     try:
         # 1. 비디오/캡션 가져오기
         video_stream, caption = sns_router(state)
-        
+
         if not video_stream:
             raise CustomError("비디오 스트림을 가져오지 못했습니다")
         state.update({'extractedData': {'videoStream': video_stream, 'captionText': caption}})

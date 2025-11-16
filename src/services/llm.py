@@ -6,17 +6,32 @@ import logging
 from google import genai
 
 from src.core.config import settings
+from src.models.extraction_state import ExtractionState
 from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 
 logger = logging.getLogger(__name__)
 
 
+
 # =============================================
-# LLM 호출 함수 
-# =============================================
-def get_llm_response(context: str):
-    client = genai.Client(api_key=settings.GOOGLE_API_KEY)
-    
+# Prompt 완성 함수
+def get_llm_prompt(state: ExtractionState):
+    extracted_data = state.get('extractedData')
+    caption_text = extracted_data["captionText"]
+    transcription_text = extracted_data['transcriptionText']
+    ocr_text = extracted_data['ocrText']
+
+    context = f"""
+    ### 게시물 본문 텍스트
+    {caption_text}
+
+    ### 게시물 나레이션 텍스트
+    {transcription_text}
+
+    ### 게시물 자막 텍스트
+    {ocr_text}
+    """
+
     prompt = f"""
     <Context>를 토대로 장소의 상호명과 주소, 요약을 추출하라.
     모든 출력은 JSON 형식이어야 한다.
@@ -29,6 +44,16 @@ def get_llm_response(context: str):
     - address(str): 장소의 주소
     - description(str): 장소에 대한 간단한 설명
     """
+    return prompt
+
+# =============================================
+# LLM 호출 함수 
+# =============================================
+def get_llm_response(state: ExtractionState):
+    prompt = get_llm_prompt(state)
+
+    client = genai.Client(api_key=settings.GOOGLE_API_KEY)
+        
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=prompt,
