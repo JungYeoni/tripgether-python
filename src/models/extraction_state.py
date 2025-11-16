@@ -3,7 +3,7 @@
 """
 from typing import TypedDict
 from src.models.extracted_data_dict import ExtractedDataDict
-from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models.place_extraction_dict import PlaceExtractionDictList
 
 class ExtractionState(TypedDict):
     """
