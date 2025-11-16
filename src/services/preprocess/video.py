@@ -19,6 +19,7 @@ from PIL import Image
 import imagehash
 import logging
 from src.services.modules.ocr import get_post_text
+from src.models import ExtractionState
 from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
@@ -79,32 +80,6 @@ def extract_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | N
         logger.error(f"심각한 오류: {type(e).__name__} 발생")
         logger.error(f"   오류 내용: {e}")
         return None, None
-
-
-def calculate_roi_coordinates(
-        video_width: int,
-        video_height: int,
-        y_start_percent: float,
-        height_percent: float
-    ) ->Tuple[int, int, int, int]:
-    """
-    비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
-
-    Args:
-        video_width (int): 비디오 너비
-        video_heigth (int): 비디오 높이
-        y_start_percent (float): ROI 시작 Y좌표 (비율)
-        height_percent (float): ROI 시작 높이 (비율)
-    
-    Returns: 
-        tuple[int, int, int, int]: (x, y, w, h)
-    """
-    roi_x = 0
-    roi_y = int(video_height * y_start_percent)
-    roi_w = video_width
-    roi_h = int(video_height * height_percent)
-
-    return (roi_x, roi_y, roi_w, roi_h)
 
 
 def calculate_roi_coordinates(
@@ -267,7 +242,9 @@ def extract_text_from_frames(unique_image_frames):
 # =============================================
 # 메인 영상 분석 파이프라인
 # =============================================
-def get_video(video_stream: BytesIO) -> str:
+def get_video_narration(state: ExtractionState) -> None:
+    video_stream = state['extractedData']['contentStream']
+
     try:
         # 4-1. 크기 분석
         logger.info("영상 크기 분석 중...")
@@ -287,7 +264,7 @@ def get_video(video_stream: BytesIO) -> str:
         logger.info(f"({len(unique_frames)}개 프레임)에서 OCR 추출 중...")
         video_text = extract_text_from_frames(unique_frames)
 
-        return video_text
+        state['extractedData'].update({'ocrText': video_text})
 
     except Exception as e:
         logger.exception("영상 분석 파이프라인 실패")

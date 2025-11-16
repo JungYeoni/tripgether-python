@@ -45,11 +45,10 @@ def get_llm_prompt(state: ExtractionState):
     """
     return prompt
 
-
 # =============================================
 # LLM 호출 함수 
 # =============================================
-def get_llm_response(state: ExtractionState):
+def get_llm_response(state: ExtractionState) -> None:
     prompt = get_llm_prompt(state)
 
     client = genai.Client(api_key=settings.GOOGLE_API_KEY)
@@ -66,4 +65,40 @@ def get_llm_response(state: ExtractionState):
 
     result = PlaceExtractionDictList.model_validate_json(response.text)
     print(result)
+    
+    state.update({'reult': result})
+
+
+# =============================================
+# Demo용 LLM 호출 함수 
+# =============================================
+def get_llm_response_demo(caption: str):
+    prompt = f"""
+    <Context>를 토대로 장소의 상호명과 주소, 요약을 추출하라.
+    모든 출력은 JSON 형식이어야 한다.
+
+    <Context>
+    {caption}
+    </Context>
+
+    - name(str): 장소의 상호명
+    - address(str): 장소의 주소
+    - description(str): 장소에 대한 간단한 설명
+    """
+
+    client = genai.Client(api_key=settings.GOOGLE_API_KEY)
+        
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_json_schema": PlaceExtractionDictList.model_json_schema(),
+        },
+    )
+    print("LLM 응답 수신 완료")
+
+    result = PlaceExtractionDictList.model_validate_json(response.text)
+    print(result)
+    
     return result
