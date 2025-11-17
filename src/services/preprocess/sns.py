@@ -209,19 +209,19 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
             country="US"
         ))
 
-        # ✅ 응답 디버깅 로깅 추가
+        # 응답 디버깅 로깅 추가
         logger.info(f"ScrapFly 응답 상태: {result.status_code if hasattr(result, 'status_code') else 'N/A'}")
         
-        # ✅ bytes를 문자열로 변환
+        # bytes를 문자열로 변환
         if isinstance(result.content, bytes):
             content_str = result.content.decode('utf-8')
         else:
             content_str = result.content
         
-        # ✅ 응답 내용 일부 로깅 (디버깅용)
+        # 응답 내용 일부 로깅 (디버깅용)
         logger.info(f"응답 내용 (처음 500자): {content_str[:500]}")
         
-        # ✅ JSON 파싱 전에 검증
+        # JSON 파싱 전에 검증
         if not content_str or not content_str.strip().startswith('{'):
             logger.error(f"유효하지 않은 JSON 응답: {content_str[:200]}")
             return None, ""
@@ -229,7 +229,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         # JSON 파싱
         data = json.loads(content_str)
         
-        # ✅ GraphQL 에러 체크
+        # GraphQL 에러 체크
         if "errors" in data:
             logger.error(f"GraphQL 에러: {data['errors']}")
             return None, ""
@@ -268,7 +268,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
             logger.error(f"[{shortcode}] 이미지 URL을 찾지 못했습니다")
             return None, caption
 
-        # ✅ 모든 이미지 다운로드
+        # 모든 이미지 다운로드
         streams = []
         for idx, img_url in enumerate(image_urls):
             try:
@@ -301,7 +301,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
 
 
 
-def get_instagram_content_galleydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
+def get_instagram_content_gallerydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     gallery-dl을 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
     - 릴스(/reel, /reels) 및 IGTV(/tv): mp4 비디오 반환
