@@ -56,7 +56,7 @@ def extract_places_robust(
     state.update({'snsUrl': request.snsUrl})
 
     try:
-        # 데모 파이프라인 실행
+        # 파이프라인 실행
         result = run_video_workflow(state)
         print("성공")
         
