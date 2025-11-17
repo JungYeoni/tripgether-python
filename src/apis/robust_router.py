@@ -1,10 +1,13 @@
+"""src.api.robust_router.py 
+실서비스용 인스타그램 릴스/이미지 전체 파이프라인 처리 라우터
+"""
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from src.models.place_extraction_response import PlaceExtractionResponse
 from src.models.place_extraction_request import PlaceExtractionRequest
 from src.models.extraction_state import ExtractionState
 from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
-from src.services.workflow import process_url
+from src.services.workflow import run_video_workflow
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError
 
@@ -36,6 +39,7 @@ def extract_places_robust(
     """
     logger.info(f"데모용 장소 추출 요청: url={request.snsUrl}")
 
+    # ExtractionState 초기화 
     state = ExtractionState()
     state: ExtractionState = {
         'contentId': 'place-uuid-123',
@@ -47,12 +51,13 @@ def extract_places_robust(
         'extractedData': {},
         'result': []
     }
+
     state.update({'contentId': request.contentId})
     state.update({'snsUrl': request.snsUrl})
 
     try:
         # 데모 파이프라인 실행
-        result = process_url(state)
+        result = run_video_workflow(state)
         print("성공")
         
 
