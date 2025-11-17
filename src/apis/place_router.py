@@ -4,7 +4,7 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
-from src.services.workflow import process_url, process_pic
+from src.services.workflow import run_image_workflow, run_video_workflow
 from src.services.modules.llm import get_llm_response
 from src.services.workflow import demo_process  # FIXME: 임시로 데모 워크플로우 사용
 from src.utils.common import verify_api_key
