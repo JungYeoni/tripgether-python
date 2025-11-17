@@ -1,4 +1,4 @@
-"""src.services.workflow
+"""src.services.workflow.py
 인스타그램 릴스 게시물 처리 파이프라인입니다.
 """
 import logging
@@ -93,7 +93,7 @@ def run_image_workflow(state: ExtractionState):
             pass
 
         # 2) 이미지 OCR
-        image_text = extract_text_from_image(image_stream) or ""
+        image_text = get_post_text(image_stream) or ""
         logger.info("이미지 텍스트 추출 완료")
 
         # 3) LLM 가공 
