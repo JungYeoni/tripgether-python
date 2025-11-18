@@ -1,11 +1,50 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-14T02:52:07Z",
-    "currentVersion": "0.1.31",
+    "lastUpdated": "2025-11-18T11:16:32Z",
+    "currentVersion": "0.1.36",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 10
+    "totalReleases": 11
   },
   "releases": [
+    {
+      "version": "0.1.36",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-18",
+      "pr_number": 69,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\n강력한 장소 추출 엔드포인트 추가\n데모 추출 엔드포인트 구현\n환경별 로깅 시스템 (개발/프로덕션)\nOCR 기반 이미지 텍스트 추출 (Upstage API + 폴백)\n오디오 음성인식 기능\n\n\n\n개선 사항\n\n추출 처리 파이프라인 최적화\n인스타그램/유튜브 콘텐츠 라우팅 개선\n배포 프로세스 강화\n\n\n\n문서\n\n버전 정보 업데이트 (v0.1.36)\n\n\n\n기타\n\n워크플로우 구성 최적화",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "강력한 장소 추출 엔드포인트 추가",
+            "데모 추출 엔드포인트 구현",
+            "환경별 로깅 시스템 (개발/프로덕션)",
+            "OCR 기반 이미지 텍스트 추출 (Upstage API + 폴백)",
+            "오디오 음성인식 기능"
+          ]
+        },
+        "개선_사항": {
+          "title": "개선 사항",
+          "items": [
+            "추출 처리 파이프라인 최적화",
+            "인스타그램/유튜브 콘텐츠 라우팅 개선",
+            "배포 프로세스 강화"
+          ]
+        },
+        "문서": {
+          "title": "문서",
+          "items": [
+            "버전 정보 업데이트 (v0.1.36)"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "워크플로우 구성 최적화"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.31",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
