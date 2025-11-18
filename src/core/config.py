@@ -11,5 +11,6 @@ class Settings(BaseSettings):
     INSTAGRAM_POST_DOC_ID: str
     INSTAGRAM_APP_ID: str
     YOUTUBE_API_KEY: str # Youtube API 추가
+    ENVIRONMENT: str = "dev"  # dev: 로컬, prod: 서버환경
     model_config = SettingsConfigDict(env_file=".env")
 settings = Settings()

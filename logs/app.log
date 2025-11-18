@@ -319,3 +319,10 @@ result
 2025-11-14 11:45:11 - httpx - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
 2025-11-14 11:45:11 - src.services.workflow - INFO - 데모 장소 추출 파이프라인 완료
 2025-11-14 11:45:11 - src.main - INFO - 요청 처리 완료: POST /api/extract-places - 12.7659초
+2025-11-16 14:32:17 - root - INFO - 로깅 시스템 초기화 완료
+2025-11-16 14:32:39 - src.main - INFO - 요청 처리 완료: GET / - 0.0003초
+2025-11-16 14:32:39 - src.main - INFO - 요청 처리 완료: GET /favicon.ico - 0.0003초
+2025-11-16 14:32:42 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0004초
+2025-11-16 14:32:43 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0061초
+2025-11-16 14:52:06 - src.main - INFO - 요청 처리 완료: GET /docs - 0.0014초
+2025-11-16 14:52:06 - src.main - INFO - 요청 처리 완료: GET /openapi.json - 0.0006초

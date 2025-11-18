@@ -2,7 +2,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from src.models.place_extraction_response import PlaceExtractionResponse
 from src.models.place_extraction_request import PlaceExtractionRequest
-from src.models.llm_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
+from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
 from src.services.workflow import demo_process
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError

@@ -3,17 +3,32 @@
 다운로드 된 릴스 영상에서 유의미한 프레임을 추출합니다. 
 
 """
+# =============================================
+# 설정 상수 (Constants)
+# =============================================
+ROI_Y_START_PERCENT = 0.60   # 하단 40%
+ROI_HEIGHT_PERCENT = 0.40    # 높이 40%
+SAMPLE_FPS = 2               # 초당 2 프레임 샘플링
+HASH_THRESHOLD = 10          # 이미지 해시 유사도 임계값
+
+
 import subprocess
 from io import BytesIO
 from typing import List, Tuple
 from PIL import Image
 import imagehash
 import logging
+from src.services.modules.ocr import get_post_text
+from src.models import ExtractionState
+from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
 
 
-def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]:
+# =============================================
+# Video 처리 유틸리티 함수
+# =============================================
+def extract_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]:
     """
     ffprobe를 사용하여 BytesIO의 비디오 너비와 높이를 반환합니다.
     
@@ -67,7 +82,12 @@ def get_video_dimensions(video_stream: BytesIO) -> tuple[int | None, int | None]
         return None, None
 
 
-def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
+def calculate_roi_coordinates(
+        video_width: int,
+        video_height: int,
+        y_start_percent: float,
+        height_percent: float
+    ) ->Tuple[int, int, int, int]:
     """
     비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
 
@@ -87,56 +107,6 @@ def calculate_roi_coordinates(video_width: int, video_height: int, y_start_perce
 
     return (roi_x, roi_y, roi_w, roi_h)
 
-def get_video_dimensions(reel_url: str) -> tuple[int, int]:
-    """
-    ffprobe를 사용하여 비디오의 너비와 높이를 반환하고, 실패 시 상세 오류를 출력합니다.
-
-    Args: 
-        
-    Return: 
-    """
-
-    logger.info("영상 크기 분석 시도 중...")
-    cmd = [
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", reel_url 
-    ]
-    try:
-        result = subprocess.check_output(cmd, stderr=subprocess.PIPE).decode('utf-8').strip()
-        w, h = map(int, result.split('x'))
-        return w, h
-    
-    # --- 핵심 수정 부분 ---
-    except FileNotFoundError:
-        logger.error("심각한 오류: 'FileNotFoundError' 발생. 파이썬이 'ffprobe.exe' 파일을 찾지 못했습니다. ffmpeg은 찾았지만 ffprobe는 못 찾는 경우입니다.")
-        return None, None
-    except subprocess.CalledProcessError as e:
-        logger.error(f"심각한 오류: 'CalledProcessError' 발생. ffprobe가 실행은 되었지만, 오류를 내며 종료되었습니다 (오류 코드: {e.returncode}). ffprobe 오류 메시지: {e.stderr.decode('utf-8')}")
-        return None, None
-    except Exception as e:
-        logger.exception(f"심각한 오류: 예상치 못한 오류 발생 - {type(e).__name__}")
-        return None, None
-
-
-def calculate_roi_coordinates(video_width: int, video_height: int, y_start_percent: float, height_percent: float) ->Tuple[int, int, int, int]:
-    """
-    비디오의 크기와 시작점/높이 비율을 바탕으로 실제 ROI 좌표 (x, y, w, h)를 계산합니다. 
-
-    Args:
-        video_width (int): 비디오 너비
-        video_heigth (int): 비디오 높이
-        y_start_percent (float): ROI 시작 Y좌표 (비율)
-        height_percent (float): ROI 시작 높이 (비율)
-    
-    Returns: 
-        tuple[int, int, int, int]: (x, y, w, h)
-    """
-    roi_x = 0
-    roi_y = int(video_height * y_start_percent)
-    roi_w = video_width
-    roi_h = int(video_height * height_percent)
-
-    return (roi_x, roi_y, roi_w, roi_h)
 
 def extract_unique_subtitle_frames(
     video_stream: BytesIO,
@@ -144,7 +114,6 @@ def extract_unique_subtitle_frames(
     sample_fps: int = 2,
     hash_threshold: int = 5
 ) -> List[Tuple[float, BytesIO]]:
-    
     """
     관심 영역(ROI)의 시각적 변화를 감지하여 자막이 변경된 것으로 추정되는 전체 프레임을 추출합니다.
 
@@ -219,3 +188,84 @@ def extract_unique_subtitle_frames(
             final_frames.append((t, BytesIO(frame_bytes)))
 
     return final_frames
+
+
+# =============================================
+# step functions (영상 분석 단계)
+# =============================================
+def extract_video_dimensions_from_stream(video_stream: BytesIO):
+    return extract_video_dimensions(video_stream)
+
+def calculate_roi(video_width: int, video_height: int):
+    return calculate_roi_coordinates(
+        video_width,
+        video_height,
+        ROI_Y_START_PERCENT,
+        ROI_HEIGHT_PERCENT
+    )
+
+def extract_unique_frames(video_stream: BytesIO, roi_rect):
+    return extract_unique_subtitle_frames(
+        video_stream,
+        roi_rect,
+        sample_fps=SAMPLE_FPS,
+        hash_threshold=HASH_THRESHOLD
+    )
+
+def extract_text_from_frames(unique_image_frames):
+    ocr_texts = []
+    for idx, (timestamp, frame_stream) in enumerate(unique_image_frames):
+        try:
+            text_from_frame = get_post_text(frame_stream)
+            
+            # ✅ 반환값 형식 검증 (가장 중요!)
+            if text_from_frame is None:
+                continue
+            
+            # 딕셔너리 형태면 'text' 키 추출
+            if isinstance(text_from_frame, dict):
+                text_from_frame = text_from_frame.get('text', '')
+            
+            # 문자열로 변환
+            text_str = str(text_from_frame).strip()
+            
+            if text_str:
+                ocr_texts.append(text_str)
+                print(f"[프레임 {idx}] OCR: {text_str[:30]}...")
+        
+        except Exception as e:
+            print(f"⚠️ 프레임 {idx} OCR 오류: {e}")
+            continue
+    return "/n".join(ocr_texts)
+
+
+# =============================================
+# 메인 영상 분석 파이프라인
+# =============================================
+def get_video_narration(state: ExtractionState) -> None:
+    video_stream = state['extractedData']['contentStream']
+
+    try:
+        # 4-1. 크기 분석
+        logger.info("영상 크기 분석 중...")
+        video_width, video_height = extract_video_dimensions_from_stream(video_stream)
+        if video_width is None:
+            raise CustomError("ffprobe로 영상 크기를 분석하지 못했습니다.")
+
+        # 4-2. ROI 계산
+        logger.info("ROI 계산 중...")
+        roi_rect = calculate_roi(video_width, video_height)
+
+        # 4-3. 프레임 추출
+        logger.info("의미 있는 프레임 추출 중...")
+        unique_frames = extract_unique_frames(video_stream, roi_rect)
+
+        # 4-4. OCR
+        logger.info(f"({len(unique_frames)}개 프레임)에서 OCR 추출 중...")
+        video_text = extract_text_from_frames(unique_frames)
+
+        state['extractedData'].update({'ocrText': video_text})
+
+    except Exception as e:
+        logger.exception("영상 분석 파이프라인 실패")
+        raise CustomError(f"영상 분석 실패: {str(e)}")
