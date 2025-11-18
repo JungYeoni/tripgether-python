@@ -656,3 +656,119 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     except Exception as e:
         logger.exception("예기치 못한 오류 발생")
         return None, ""
+
+
+# =============================================
+# 메타데이터 추출 함수
+# =============================================
+def extract_youtube_metadata(state: ExtractionState) -> dict:
+    """
+    YouTube 콘텐츠의 메타데이터를 추출합니다.
+    
+    Args:
+        state: ExtractionState 객체 (snsUrl 포함)
+    
+    Returns:
+        dict: {
+            "title": str,
+            "thumbnailUrl": str,
+            "videoId": str
+        }
+    """
+    url = state.get('snsUrl')
+    try:
+        video_id = extract_youtube_id(url)
+        
+        # YouTube API로 제목 추출
+        metadata_url = "https://www.googleapis.com/youtube/v3/videos"
+        params = {
+            "part": "snippet",
+            "id": video_id,
+            "key": settings.YOUTUBE_API_KEY
+        }
+        
+        r = requests.get(metadata_url, params=params, timeout=10)
+        r.raise_for_status()
+        data = r.json()
+        
+        title = ""
+        if data.get("items"):
+            snippet = data["items"][0]["snippet"]
+            title = snippet.get("title", "")
+        
+        # 썸네일 URL 생성
+        thumbnail_url = f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg"
+        
+        return {
+            "title": title or f"YouTube Video - {video_id}",
+            "thumbnailUrl": thumbnail_url,
+            "videoId": video_id
+        }
+    except Exception as e:
+        logger.exception(f"YouTube 메타데이터 추출 실패: {e}")
+        # 기본값 반환
+        video_id = extract_youtube_id(url) if url else "unknown"
+        return {
+            "title": f"YouTube Video - {video_id}",
+            "thumbnailUrl": f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg",
+            "videoId": video_id
+        }
+
+
+def extract_instagram_metadata(state: ExtractionState) -> dict:
+    """
+    Instagram 콘텐츠의 메타데이터를 추출합니다.
+    
+    #FIXME: Instagram API에서 제목을 직접 제공하지 않아 임시로 생성합니다.
+    향후 Instagram GraphQL API를 통해 제목을 추출할 수 있도록 개선 필요.
+    
+    Args:
+        state: ExtractionState 객체 (snsUrl, extractedData 포함)
+    
+    Returns:
+        dict: {
+            "title": str,
+            "thumbnailUrl": str | None,
+            "shortcode": str
+        }
+    """
+    url = state.get('snsUrl')
+    extracted_data = state.get('extractedData', {})
+    
+    try:
+        shortcode = extract_instagram_id(url)
+        
+        # 제목 생성 (임시)
+        #FIXME: Instagram 제목 생성 로직 - 현재는 캡션 첫 줄 또는 기본값 사용
+        caption = extracted_data.get('captionText', '')
+        if caption:
+            # 캡션의 첫 줄을 제목으로 사용
+            title = caption.split('\n')[0].strip()
+            if not title:
+                title = f"Instagram Post - {shortcode}"
+        else:
+            title = f"Instagram Post - {shortcode}"
+        
+        # 썸네일 URL 추출 시도
+        # Instagram GraphQL 응답에서 display_url 또는 thumbnail_src를 사용할 수 있지만
+        # 현재는 다운로드 함수에서만 접근 가능하므로 None으로 설정
+        # 향후 GraphQL 응답을 저장하여 사용할 수 있도록 개선 필요
+        thumbnail_url = None
+        
+        return {
+            "title": title,
+            "thumbnailUrl": thumbnail_url,
+            "shortcode": shortcode
+        }
+    except Exception as e:
+        logger.exception(f"Instagram 메타데이터 추출 실패: {e}")
+        # 기본값 반환
+        try:
+            shortcode = extract_instagram_id(url) if url else "unknown"
+        except:
+            shortcode = "unknown"
+        return {
+            "title": f"Instagram Post - {shortcode}",
+            "thumbnailUrl": None,
+            "shortcode": shortcode
+        }
