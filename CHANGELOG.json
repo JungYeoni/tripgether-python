@@ -1,11 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-19T07:24:03Z",
-    "currentVersion": "0.1.39",
+    "lastUpdated": "2025-11-19T10:24:28Z",
+    "currentVersion": "0.2.2",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 14
+    "totalReleases": 15
   },
   "releases": [
+    {
+      "version": "0.2.2",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-19",
+      "pr_number": 83,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n새로운 기능\n\n마크다운 형식의 변경 사항 요약 파싱 지원 추가\n프라이빗 저장소에 대한 자동화 워크플로우 개선\n\n\n\n기타\n\n버전 업데이트 (v0.2.1 → v0.2.2)",
+      "parsed_changes": {
+        "새로운_기능": {
+          "title": "새로운 기능",
+          "items": [
+            "마크다운 형식의 변경 사항 요약 파싱 지원 추가",
+            "프라이빗 저장소에 대한 자동화 워크플로우 개선"
+          ]
+        },
+        "기타": {
+          "title": "기타",
+          "items": [
+            "버전 업데이트 (v0.2.1 → v0.2.2)"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.39",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",

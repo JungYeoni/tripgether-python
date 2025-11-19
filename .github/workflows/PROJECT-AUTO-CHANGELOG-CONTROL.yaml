@@ -39,6 +39,7 @@ jobs:
       summary_found: ${{ steps.detect_summary.outputs.summary_found }}
       version: ${{ steps.get_version.outputs.version }}
       project_type: ${{ steps.get_version.outputs.project_type }}
+      is_private: ${{ steps.check_repo_type.outputs.is_private }}
     steps:
       - name: PR 본문 초기화 (기존 내용 삭제)
         run: |
@@ -290,33 +291,62 @@ jobs:
           PR_NUMBER="${{ github.event.pull_request.number }}"
           VERSION="${{ steps.get_version.outputs.version }}"
           PROJECT_TYPE="${{ steps.get_version.outputs.project_type }}"
+          IS_PRIVATE="${{ steps.check_repo_type.outputs.is_private }}"
           TODAY=$(date '+%Y-%m-%d')
           MAX_ATTEMPTS=120  # 10분 = 120 * 5초
           ATTEMPT=0
 
           echo "🔍 PR #$PR_NUMBER에서 CodeRabbit Summary 업데이트 감지 시작..."
           echo "📋 프로젝트 정보: $PROJECT_TYPE v$VERSION"
+          echo "🔒 레포지토리 타입: $([ "$IS_PRIVATE" = "true" ] && echo "Private" || echo "Public")"
           echo "⏰ 최대 대기 시간: 10분 (5초마다 체크)"
 
           while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
             ATTEMPT=$((ATTEMPT + 1))
             echo "[$ATTEMPT/$MAX_ATTEMPTS] CodeRabbit Summary 확인 중... ($(date '+%H:%M:%S'))"
 
-            # GitHub API로 PR HTML 가져오기
-            curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-                 -H "Accept: application/vnd.github.v3.html" \
-                 "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}" \
-                 > pr_content.html
+            if [ "$IS_PRIVATE" = "true" ]; then
+              # Private 레포: JSON API로 PR body 가져오기
+              echo "🔒 Private 레포: JSON API 사용"
+              curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN }}" \
+                   -H "Accept: application/vnd.github.v3+json" \
+                   "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}" \
+                   > pr_data.json
 
-            # "No description provided" 체크
-            if grep -q "No description provided" pr_content.html; then
-              echo "❌ 아직 'No description provided' 상태입니다"
-            elif grep -q "Summary by CodeRabbit" pr_content.html; then
-              echo "✅ CodeRabbit Summary 발견! 파싱을 시작합니다"
-              echo "summary_found=true" >> $GITHUB_OUTPUT
-              break
+              # body 필드 추출
+              PR_BODY=$(jq -r '.body // ""' pr_data.json)
+
+              # 본문이 비어있거나 null인지 확인
+              if [ -z "$PR_BODY" ] || [ "$PR_BODY" = "null" ]; then
+                echo "❌ PR 본문이 비어있습니다 (No description provided)"
+              elif echo "$PR_BODY" | grep -q "Summary by CodeRabbit"; then
+                echo "✅ CodeRabbit Summary 발견!"
+                echo "$PR_BODY" > pr_body.txt
+                echo "summary_found=true" >> $GITHUB_OUTPUT
+                rm -f pr_data.json
+                break
+              else
+                echo "⏳ CodeRabbit Summary 아직 없음"
+              fi
+              rm -f pr_data.json
             else
-              echo "⏳ CodeRabbit Summary 아직 없음"
+              # Public 레포: 기존 HTML 방식 유지
+              echo "🌐 Public 레포: HTML API 사용"
+              curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                   -H "Accept: application/vnd.github.v3.html" \
+                   "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}" \
+                   > pr_content.html
+
+              # "No description provided" 체크
+              if grep -q "No description provided" pr_content.html; then
+                echo "❌ 아직 'No description provided' 상태입니다"
+              elif grep -q "Summary by CodeRabbit" pr_content.html; then
+                echo "✅ CodeRabbit Summary 발견! 파싱을 시작합니다"
+                echo "summary_found=true" >> $GITHUB_OUTPUT
+                break
+              else
+                echo "⏳ CodeRabbit Summary 아직 없음"
+              fi
             fi
 
             if [ $ATTEMPT -lt $MAX_ATTEMPTS ]; then
@@ -334,7 +364,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pr-content
-          path: pr_content.html
+          path: ${{ steps.check_repo_type.outputs.is_private == 'true' && 'pr_body.txt' || 'pr_content.html' }}
           retention-days: 1
 
   # Job 2: CHANGELOG 업데이트 (Job 1 완료 후 실행)
@@ -376,35 +406,62 @@ jobs:
           PR_NUMBER="${{ github.event.pull_request.number }}"
           VERSION="${{ needs.detect-and-parse.outputs.version }}"
           PROJECT_TYPE="${{ needs.detect-and-parse.outputs.project_type }}"
+          IS_PRIVATE="${{ needs.detect-and-parse.outputs.is_private }}"
           TODAY=$(date '+%Y-%m-%d')
           TIMESTAMP=$(date '+%Y-%m-%dT%H:%M:%SZ')
 
           echo "📝 CodeRabbit Summary 동적 파싱 시작..."
           echo "📋 프로젝트 정보: $PROJECT_TYPE v$VERSION"
+          echo "🔒 레포지토리 타입: $([ "$IS_PRIVATE" = "true" ] && echo "Private" || echo "Public")"
 
-          # Summary 섹션 추출 (PR 본문 body_html을 직접 사용)
-          PR_NUMBER="${{ github.event.pull_request.number }}"
-          API_URL="https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
+          if [ "$IS_PRIVATE" = "true" ]; then
+            # Private 레포: pr_body.txt (Markdown 텍스트) 사용
+            echo "🔒 Private 레포: pr_body.txt에서 Markdown 본문 읽기"
 
-          echo "PR 본문(body_html) 가져오기 시작..."
-          echo "GET $API_URL"
-          curl -sSf \
-               -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-               -H "Accept: application/vnd.github.v3.html+json" \
-               "$API_URL" > pr_body.json
+            if [ ! -f "pr_body.txt" ]; then
+              echo "❌ pr_body.txt 파일을 찾을 수 없습니다"
+              exit 1
+            fi
 
-          echo "PR 본문 JSON 저장: pr_body.json ($(stat -c%s pr_body.json) bytes)"
-          echo "body_html 추출 (jq)"
-          jq -r '.body_html' pr_body.json > summary_section.html
-          echo "summary_section.html 생성: $(wc -c < summary_section.html) bytes"
-          echo "미리보기 (상위 30줄):"
-          head -n 30 summary_section.html || true
-          if [ ! -s summary_section.html ]; then
-            echo "body_html 추출 실패: summary_section.html 이 비어있습니다"
-            exit 1
-          fi
-          if ! grep -qi 'Summary by CodeRabbit' summary_section.html; then
-            echo "'Summary by CodeRabbit' 문구를 summary_section.html에서 찾지 못했습니다 (계속 진행)"
+            echo "PR 본문 미리보기 (상위 30줄):"
+            head -n 30 pr_body.txt || true
+
+            if ! grep -q "Summary by CodeRabbit" pr_body.txt; then
+              echo "⚠️ 'Summary by CodeRabbit' 섹션을 찾을 수 없습니다"
+              exit 1
+            fi
+
+            # Markdown을 summary_section.html로 복사 (Python 스크립트 호환성)
+            cp pr_body.txt summary_section.html
+
+          else
+            # Public 레포: 기존 body_html 방식 유지
+            echo "🌐 Public 레포: body_html API 사용"
+
+            API_URL="https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
+            echo "PR 본문(body_html) 가져오기 시작..."
+            echo "GET $API_URL"
+            curl -sSf \
+                 -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                 -H "Accept: application/vnd.github.v3.html+json" \
+                 "$API_URL" > pr_body.json
+
+            echo "PR 본문 JSON 저장: pr_body.json ($(stat -c%s pr_body.json) bytes)"
+            echo "body_html 추출 (jq)"
+            jq -r '.body_html' pr_body.json > summary_section.html
+            echo "summary_section.html 생성: $(wc -c < summary_section.html) bytes"
+            echo "미리보기 (상위 30줄):"
+            head -n 30 summary_section.html || true
+
+            if [ ! -s summary_section.html ]; then
+              echo "body_html 추출 실패: summary_section.html 이 비어있습니다"
+              exit 1
+            fi
+            if ! grep -qi 'Summary by CodeRabbit' summary_section.html; then
+              echo "'Summary by CodeRabbit' 문구를 summary_section.html에서 찾지 못했습니다 (계속 진행)"
+            fi
+
+            rm -f pr_body.json
           fi
 
           # 환경 변수 설정하고 Python 스크립트 실행

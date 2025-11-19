@@ -137,6 +137,67 @@ def _parse_summary_by_coderabbit(html_content: str) -> dict:
     return detected
 
 
+def _parse_summary_markdown(md_content: str) -> dict:
+    """
+    Markdown 형식의 CodeRabbit Summary 파싱.
+
+    예상 형식:
+    ## Summary by CodeRabbit
+
+    ## 릴리스 노트
+
+    * **버그 수정**
+      * OCR 입력 처리 개선으로 다양한 형식 지원
+      * 빈 콘텐츠 응답에 대한 오류 감지 강화
+
+    * **Chores**
+      * 버전 0.1.39로 업그레이드
+
+    또는 bold 없는 형식도 지원:
+
+    * 신기능
+      * FastAPI 앱용 Docker 이미지 및 컨테이너 실행 설정 제공
+
+    Returns:
+        dict: {category_key: {title: str, items: [str]}}
+    """
+    detected: dict[str, dict] = {}
+
+    # 패턴 1: * **카테고리** (bold 있음)
+    pattern_bold = r'\* \*\*(.+?)\*\*\s*\n((?:  \* .+(?:\n|$))*)'
+    matches_bold = re.findall(pattern_bold, md_content, re.MULTILINE)
+
+    # 패턴 2: * 카테고리 (bold 없음)
+    pattern_plain = r'^\* ([^\*\n]+?)\s*\n((?:  \* .+(?:\n|$))+)'
+    matches_plain = re.findall(pattern_plain, md_content, re.MULTILINE)
+
+    # 두 결과 합치기
+    all_matches = matches_bold + matches_plain
+
+    for idx, (category_title, items_text) in enumerate(all_matches):
+        category_title = category_title.strip()
+
+        # 항목 추출: "  * 항목 내용"
+        item_pattern = r'  \* (.+)'
+        items = re.findall(item_pattern, items_text)
+        items = [item.strip() for item in items if item.strip()]
+
+        if not category_title and not items:
+            continue
+
+        # 기존 HTML 파서와 동일한 키 생성 로직
+        safe_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', category_title.lower()).strip('_')
+        if not safe_key:
+            safe_key = f"category_{idx}"
+
+        detected[safe_key] = {
+            'title': category_title,
+            'items': items,
+        }
+
+    return detected
+
+
 def _detect_categories_legacy(html_content: str) -> dict:
     detected: dict[str, dict] = {}
     strong_texts = re.findall(r'<strong[^>]*>([^<]+)</strong>', html_content, re.IGNORECASE)
@@ -188,14 +249,23 @@ def cmd_update_from_summary() -> int:
 
     try:
         with open('summary_section.html', 'r', encoding='utf-8') as f:
-            html_content = f.read()
+            content = f.read()
 
-        categories = _parse_summary_by_coderabbit(html_content)
-        if not categories:
-            categories = _detect_categories_legacy(html_content)
+        # HTML vs Markdown 자동 감지
+        is_html = content.strip().startswith('<') or '<h2>' in content or '<ul>' in content
 
-        with open('summary_section.html', 'r', encoding='utf-8') as f:
-            raw_summary = re.sub(r'<[^>]*>', '', f.read()).strip()
+        if is_html:
+            # HTML 파싱 (Public 레포 방식)
+            categories = _parse_summary_by_coderabbit(content)
+            if not categories:
+                categories = _detect_categories_legacy(content)
+            # HTML 태그 제거하여 raw_summary 생성
+            raw_summary = re.sub(r'<[^>]*>', '', content).strip()
+        else:
+            # Markdown 파싱 (Private 레포 방식)
+            categories = _parse_summary_markdown(content)
+            # Markdown은 그대로 사용
+            raw_summary = content.strip()
 
         new_release = {
             "version": version,
