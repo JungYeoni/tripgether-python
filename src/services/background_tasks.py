@@ -1,87 +1,99 @@
 """src.services.background_tasks.py
-
+비동기로 장소 추출 파이프라인을 실행하고 완료 결과를 백엔드에 callback으로 전달하는 모듈입니다.
 """
+
 import asyncio
 import logging
 import httpx
 from src.core.config import settings
 from src.services.workflow import run_video_workflow
+from src.services.preprocess.sns import extract_instagram_metadata, extract_youtube_metadata
+
 from src.models.place_extraction_request import PlaceExtractionRequest
 from src.models import ExtractionState
-from src.models.callback_request import AiCallbackRequest, CallbackContentInfo, CallbackPlace
-from src.services.preprocess.sns import extract_instagram_metadata, extract_youtube_metadata
+from src.models.callback_request import AiCallbackRequest
+from src.models.content_info import ContentInfo
+from src.models.place_extraction_dict import PlaceExtractionDict
 
 logger = logging.getLogger(__name__)
 
 
 async def process_extraction_in_background(request: PlaceExtractionRequest):
-  """
-  백엔드로부터 받은 장소 추출 요청을 실제 파이프라인에서 처리하고
-  완료되면 백엔드 /api/ai/callback 으로 결과를 전송합니다. 
-  """
-  try:
+    """
+    백엔드에서 전달받은 장소 추출 요청을 처리하고,
+    완료되면 /api/ai/callback 으로 결과를 전송합니다.
+    """
 
-    # 1. ExtractionState 준비 
-    state = ExtractionState(
-      contentId=request.contentId,
-      snsUrl=request.snsUrl,
-      extractedData={}
-    )
+    try:
+        # 1. ExtractionState 준비
+        state = ExtractionState(
+            contentId=request.contentId,
+            snsUrl=request.snsUrl,
+            extractedData={}
+        )
 
-    # 2. 실제 파이프라인 실행
-    logger.info(f"[Pipeline] 시작: {request.snsUrl}")
-    result = run_video_workflow(state)
-    logger.info(f"[Pipeline] 완료: 총 {len(result)} 개 장소 추출됨")
+        logger.info(f"[Pipeline] 시작: {request.snsUrl}")
 
-    # 3. 메타데이터 구성 
-    platform = state['snsPlatform']
-    caption_summary = state['extractedData'].get("captionText", "")
+        # 2. 파이프라인 실행 (동기 함수)
+        result = run_video_workflow(state)
+        result_places = result.places
 
-    if platform == "youtube": 
-      meta = extract_youtube_metadata(state)
-    else:
-      meta = extract_instagram_metadata(state)
+        logger.info(f"[Pipeline] 완료: 총 {len(result_places)}개 장소 추출됨")
 
-    # 4. ContentInfo 구성
-    content_info = CallbackContentInfo(
-      contentId=request.contentId,
-      thumbnailUrl=meta.get('thumanailUrl'),
-      platform=platform.upper(),
-      title=meta.get('title'),
-      summary=caption_summary
-    )
+        # 3. 메타데이터 로드
+        platform = state.get("snsPlatform")
+        summary = state["extractedData"].get("captionText", "")
 
-    # 5. place 리스트 수정
-    places = [
-      CallbackContentInfo(
-        name = p.get("name"),
-        address = p.get("address"),
-        description = p.get("description")
-      )
-      for p in result
-    ]
+        meta = (
+            extract_youtube_metadata(state)
+            if platform == "youtube"
+            else extract_instagram_metadata(state)
+        )
 
-    # 6. 최종 callback payload 생성
-    callback_payload = AiCallbackRequest(
-      resultStatus="SUCCESS",
-      contentInfo=content_info,
-      places=places
-    ) 
+        # 4. ContentInfo 구성
+        content_info = ContentInfo(
+            contentId=request.contentId,
+            platform=platform.upper(),
+            title=meta.get("title"),
+            summary=summary,
+            thumbnailUrl=meta.get("thumbnailUrl")
+        )
 
-    logger.info(f"[Callback] 전송 준비 완료 {settings.BACKEND_CALLBACK_URL}")
+        # 5. Place 리스트 구성
+        places = [
+            PlaceExtractionDict(
+                name=p.name,
+                address=p.address,
+                description=p.description
+            )
+            for p in result_places
+        ]
 
-    # 7. 백엔드에 callback 요청 보내기 
-    async with httpx.AsyncClient() as client:
-      response = await client.post(
-        settings.BACKEND_CALLBACK_URL,
-        json=callback_payload.model_dump()
-      )
+        # 6. Callback payload 구성
+        callback_payload = AiCallbackRequest(
+            resultStatus="SUCCESS",
+            contentInfo=content_info,
+            places=places
+        )
 
-      logger.info(f"[Callback] 응답 코드: {response.status_code}")
-      logger.info(f"[Callback] 응답 본문: {response.text}")
+        logger.info(f"[Callback] 전송 준비: {settings.BACKEND_CALLBACK_URL}")
 
-      return True
-    
-  except Exception as e:
-    logger.exception("[Background] 예외 발생")
-    return False
+        # 7. 백엔드 Callback 요청 보내기 
+        headers = {
+            "X-API-Key": settings.BACKEND_API_KEY
+        }
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                settings.BACKEND_CALLBACK_URL,
+                json=callback_payload.model_dump(mode="json"),
+                headers=headers
+            )
+
+        logger.info(f"[Callback] 완료: {response.status_code}")
+        logger.info(f"[Callback] 응답 본문: {response.text}") # 확인용 
+
+        return True
+
+    except Exception as e:
+        logger.exception("[Background] 예외 발생")
+        return False
