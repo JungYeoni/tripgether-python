@@ -217,15 +217,12 @@ def extract_text_from_frames(unique_image_frames):
         try:
             text_from_frame = get_post_text(frame_stream)
             
-            # ✅ 반환값 형식 검증 (가장 중요!)
             if text_from_frame is None:
                 continue
             
-            # 딕셔너리 형태면 'text' 키 추출
             if isinstance(text_from_frame, dict):
                 text_from_frame = text_from_frame.get('text', '')
             
-            # 문자열로 변환
             text_str = str(text_from_frame).strip()
             
             if text_str:
@@ -233,7 +230,7 @@ def extract_text_from_frames(unique_image_frames):
                 print(f"[프레임 {idx}] OCR: {text_str[:30]}...")
         
         except Exception as e:
-            print(f"⚠️ 프레임 {idx} OCR 오류: {e}")
+            print(f"프레임 {idx} OCR 오류: {e}")
             continue
     return "/n".join(ocr_texts)
 
