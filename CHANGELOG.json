@@ -1,11 +1,33 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-19T02:38:59Z",
-    "currentVersion": "0.1.37",
+    "lastUpdated": "2025-11-19T06:15:56Z",
+    "currentVersion": "0.1.38",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 12
+    "totalReleases": 13
   },
   "releases": [
+    {
+      "version": "0.1.38",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-19",
+      "pr_number": 77,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트 (v0.1.38)\n\n\nBug Fixes\n\nOCR 프로세싱 중 에러 처리 개선으로 안정성 강화\n\n\n\nChores\n\n프로젝트 버전 업데이트 (0.1.38)\n메타데이터 갱신",
+      "parsed_changes": {
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "OCR 프로세싱 중 에러 처리 개선으로 안정성 강화"
+          ]
+        },
+        "chores": {
+          "title": "Chores",
+          "items": [
+            "프로젝트 버전 업데이트 (0.1.38)",
+            "메타데이터 갱신"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.37",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
