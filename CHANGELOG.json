@@ -1,11 +1,46 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-18T11:16:32Z",
-    "currentVersion": "0.1.36",
+    "lastUpdated": "2025-11-19T02:38:59Z",
+    "currentVersion": "0.1.37",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 11
+    "totalReleases": 12
   },
   "releases": [
+    {
+      "version": "0.1.37",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-19",
+      "pr_number": 72,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\nNew Features\n\nYouTube 및 Instagram 콘텐츠에 대한 메타데이터 추출 기능 추가\n콘텐츠 정보 응답에 썸네일, 플랫폼, 제목 정보 포함\n\n\n\nBug Fixes\n\nSNS 콘텐츠 처리 시 플랫폼 감지 기능 개선\n\n\n\nRefactor\n\nAPI 응답 구조 개선으로 더 나은 데이터 조직화\n에러 응답 처리 로직 강화\n\n\n\nChores\n\n버전 0.1.37로 업데이트",
+      "parsed_changes": {
+        "new_features": {
+          "title": "New Features",
+          "items": [
+            "YouTube 및 Instagram 콘텐츠에 대한 메타데이터 추출 기능 추가",
+            "콘텐츠 정보 응답에 썸네일, 플랫폼, 제목 정보 포함"
+          ]
+        },
+        "bug_fixes": {
+          "title": "Bug Fixes",
+          "items": [
+            "SNS 콘텐츠 처리 시 플랫폼 감지 기능 개선"
+          ]
+        },
+        "refactor": {
+          "title": "Refactor",
+          "items": [
+            "API 응답 구조 개선으로 더 나은 데이터 조직화",
+            "에러 응답 처리 로직 강화"
+          ]
+        },
+        "chores": {
+          "title": "Chores",
+          "items": [
+            "버전 0.1.37로 업데이트"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.36",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",

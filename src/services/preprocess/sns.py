@@ -209,19 +209,19 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
             country="US"
         ))
 
-        # ✅ 응답 디버깅 로깅 추가
+        # 응답 디버깅 로깅 추가
         logger.info(f"ScrapFly 응답 상태: {result.status_code if hasattr(result, 'status_code') else 'N/A'}")
         
-        # ✅ bytes를 문자열로 변환
+        # bytes를 문자열로 변환
         if isinstance(result.content, bytes):
             content_str = result.content.decode('utf-8')
         else:
             content_str = result.content
         
-        # ✅ 응답 내용 일부 로깅 (디버깅용)
+        # 응답 내용 일부 로깅 (디버깅용)
         logger.info(f"응답 내용 (처음 500자): {content_str[:500]}")
         
-        # ✅ JSON 파싱 전에 검증
+        # JSON 파싱 전에 검증
         if not content_str or not content_str.strip().startswith('{'):
             logger.error(f"유효하지 않은 JSON 응답: {content_str[:200]}")
             return None, ""
@@ -229,7 +229,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         # JSON 파싱
         data = json.loads(content_str)
         
-        # ✅ GraphQL 에러 체크
+        # GraphQL 에러 체크
         if "errors" in data:
             logger.error(f"GraphQL 에러: {data['errors']}")
             return None, ""
@@ -268,7 +268,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
             logger.error(f"[{shortcode}] 이미지 URL을 찾지 못했습니다")
             return None, caption
 
-        # ✅ 모든 이미지 다운로드
+        # 모든 이미지 다운로드
         streams = []
         for idx, img_url in enumerate(image_urls):
             try:
@@ -301,7 +301,7 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
 
 
 
-def get_instagram_content_galleydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
+def get_instagram_content_gallerydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     gallery-dl을 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
     - 릴스(/reel, /reels) 및 IGTV(/tv): mp4 비디오 반환
@@ -656,3 +656,119 @@ def get_youtube_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
     except Exception as e:
         logger.exception("예기치 못한 오류 발생")
         return None, ""
+
+
+# =============================================
+# 메타데이터 추출 함수
+# =============================================
+def extract_youtube_metadata(state: ExtractionState) -> dict:
+    """
+    YouTube 콘텐츠의 메타데이터를 추출합니다.
+    
+    Args:
+        state: ExtractionState 객체 (snsUrl 포함)
+    
+    Returns:
+        dict: {
+            "title": str,
+            "thumbnailUrl": str,
+            "videoId": str
+        }
+    """
+    url = state.get('snsUrl')
+    try:
+        video_id = extract_youtube_id(url)
+        
+        # YouTube API로 제목 추출
+        metadata_url = "https://www.googleapis.com/youtube/v3/videos"
+        params = {
+            "part": "snippet",
+            "id": video_id,
+            "key": settings.YOUTUBE_API_KEY
+        }
+        
+        r = requests.get(metadata_url, params=params, timeout=10)
+        r.raise_for_status()
+        data = r.json()
+        
+        title = ""
+        if data.get("items"):
+            snippet = data["items"][0]["snippet"]
+            title = snippet.get("title", "")
+        
+        # 썸네일 URL 생성
+        thumbnail_url = f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg"
+        
+        return {
+            "title": title or f"YouTube Video - {video_id}",
+            "thumbnailUrl": thumbnail_url,
+            "videoId": video_id
+        }
+    except Exception as e:
+        logger.exception(f"YouTube 메타데이터 추출 실패: {e}")
+        # 기본값 반환
+        video_id = extract_youtube_id(url) if url else "unknown"
+        return {
+            "title": f"YouTube Video - {video_id}",
+            "thumbnailUrl": f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg",
+            "videoId": video_id
+        }
+
+
+def extract_instagram_metadata(state: ExtractionState) -> dict:
+    """
+    Instagram 콘텐츠의 메타데이터를 추출합니다.
+    
+    #FIXME: Instagram API에서 제목을 직접 제공하지 않아 임시로 생성합니다.
+    향후 Instagram GraphQL API를 통해 제목을 추출할 수 있도록 개선 필요.
+    
+    Args:
+        state: ExtractionState 객체 (snsUrl, extractedData 포함)
+    
+    Returns:
+        dict: {
+            "title": str,
+            "thumbnailUrl": str | None,
+            "shortcode": str
+        }
+    """
+    url = state.get('snsUrl')
+    extracted_data = state.get('extractedData', {})
+    
+    try:
+        shortcode = extract_instagram_id(url)
+        
+        # 제목 생성 (임시)
+        #FIXME: Instagram 제목 생성 로직 - 현재는 캡션 첫 줄 또는 기본값 사용
+        caption = extracted_data.get('captionText', '')
+        if caption:
+            # 캡션의 첫 줄을 제목으로 사용
+            title = caption.split('\n')[0].strip()
+            if not title:
+                title = f"Instagram Post - {shortcode}"
+        else:
+            title = f"Instagram Post - {shortcode}"
+        
+        # 썸네일 URL 추출 시도
+        # Instagram GraphQL 응답에서 display_url 또는 thumbnail_src를 사용할 수 있지만
+        # 현재는 다운로드 함수에서만 접근 가능하므로 None으로 설정
+        # 향후 GraphQL 응답을 저장하여 사용할 수 있도록 개선 필요
+        thumbnail_url = None
+        
+        return {
+            "title": title,
+            "thumbnailUrl": thumbnail_url,
+            "shortcode": shortcode
+        }
+    except Exception as e:
+        logger.exception(f"Instagram 메타데이터 추출 실패: {e}")
+        # 기본값 반환
+        try:
+            shortcode = extract_instagram_id(url) if url else "unknown"
+        except:
+            shortcode = "unknown"
+        return {
+            "title": f"Instagram Post - {shortcode}",
+            "thumbnailUrl": None,
+            "shortcode": shortcode
+        }
