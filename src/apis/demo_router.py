@@ -14,7 +14,7 @@ from src.core.exceptions import CustomError
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api", tags=["places"])
+router = APIRouter(prefix="/api", tags=["AI 서버 데모 API"])
 
 
 @router.post("/demo", response_model=PlaceExtractionResponse, status_code=200)
