@@ -2,8 +2,15 @@
 장소 추출 API 라우터 (Spring의 PlaceController와 유사한 역할)
 """
 import logging
+
+import len
 from fastapi import APIRouter, Depends, HTTPException
-from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
+from src.models import (
+    PlaceExtractionRequest,
+    PlaceExtractionResponse,
+    ExtractionState,
+    ContentInfo
+)
 from src.services.workflow import run_image_workflow, run_video_workflow
 from src.services.modules.llm import get_llm_response
 from src.services.workflow import demo_process  # FIXME: 임시로 데모 워크플로우 사용
@@ -41,13 +48,18 @@ def demo_extraction(
     try:
         # 데모 파이프라인 실행
         result = demo_process(request.snsUrl)
-        print("성공")
-        
+        logger.info(f"데모용 장소 추출 성공")
 
         return PlaceExtractionResponse(
-            contentId=request.contentId,
-            status="ACCEPTED",
-            result=result
+            resultStatus="SUCCESS",
+            contentInfo=ContentInfo(
+                contentId=request.contentId,
+                thumbnailUrl=None,
+                platform="INSTAGRAM",
+                title="",
+                summary=None
+            ),
+            places=result.places
         )
 
     except CustomError as ce:
