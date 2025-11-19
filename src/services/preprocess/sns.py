@@ -161,6 +161,11 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         response = requests.get(video_url)
         response.raise_for_status()
 
+        # 빈 응답 검증
+        if not response.content or len(response.content) == 0:
+            logger.error(f"[{shortcode}] 비디오 다운로드 결과가 비어있습니다.")
+            return None, caption_txt
+
         video_stream = BytesIO(response.content)
         logger.info(f"[{shortcode}] 다운로드 완료 (메모리)")
 
@@ -277,6 +282,12 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
                     "Referer": "https://www.instagram.com/",
                 })
                 r.raise_for_status()
+                
+                # 빈 응답 검증
+                if not r.content or len(r.content) == 0:
+                    logger.warning(f"[{shortcode}] 이미지 {idx+1} 다운로드 결과가 비어있습니다.")
+                    continue
+                
                 stream = BytesIO(r.content)
                 stream.seek(0)
                 streams.append(stream)
