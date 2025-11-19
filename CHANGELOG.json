@@ -1,11 +1,35 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-19T06:15:56Z",
-    "currentVersion": "0.1.38",
+    "lastUpdated": "2025-11-19T07:24:03Z",
+    "currentVersion": "0.1.39",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 13
+    "totalReleases": 14
   },
   "releases": [
+    {
+      "version": "0.1.39",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-19",
+      "pr_number": 80,
+      "raw_summary": "Summary by CodeRabbit\n릴리스 노트\n\n\n버그 수정\n\nOCR 입력 처리 개선으로 다양한 형식 지원\n빈 콘텐츠 응답에 대한 오류 감지 강화\n이미지 스트림 검증으로 처리 안정성 개선\n텍스트 추출 시 빈 결과 필터링\n\n\n\nChores\n\n버전 0.1.39로 업그레이드",
+      "parsed_changes": {
+        "버그_수정": {
+          "title": "버그 수정",
+          "items": [
+            "OCR 입력 처리 개선으로 다양한 형식 지원",
+            "빈 콘텐츠 응답에 대한 오류 감지 강화",
+            "이미지 스트림 검증으로 처리 안정성 개선",
+            "텍스트 추출 시 빈 결과 필터링"
+          ]
+        },
+        "chores": {
+          "title": "Chores",
+          "items": [
+            "버전 0.1.39로 업그레이드"
+          ]
+        }
+      }
+    },
     {
       "version": "0.1.38",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",

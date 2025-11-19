@@ -38,10 +38,22 @@ def run_video_workflow(state: ExtractionState):
 
         # 이미지인 경우 별도 처리
         if state['contentType'] == 'image':
+            image_streams = state['extractedData'].get('imageStream')
+            
+            # None 또는 빈 리스트 검증
+            if not image_streams:
+                logger.error("이미지 스트림이 없습니다.")
+                raise CustomError("이미지 스트림을 가져오지 못했습니다.")
+            
             ocr_list = []
-            for img in state['extractedData']['imageStream']:
+            for idx, img in enumerate(image_streams):
+                if img is None:
+                    logger.warning(f"이미지 {idx}가 None입니다. 건너뜁니다.")
+                    continue
                 txt = get_post_text(img)
-                ocr_list.append(txt)
+                if txt:  # 빈 문자열이 아닌 경우만 추가
+                    ocr_list.append(txt)
+            
             ocr_text = "\n".join(ocr_list)
             state['extractedData'].update({'ocrText': ocr_text})
             logger.info("이미지 기반 텍스트 추출 완료")
