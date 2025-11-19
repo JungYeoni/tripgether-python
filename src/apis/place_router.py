@@ -3,7 +3,6 @@
 """
 import logging
 
-import len
 from fastapi import APIRouter, Depends, HTTPException
 from src.models import (
     PlaceExtractionRequest,
