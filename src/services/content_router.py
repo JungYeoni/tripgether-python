@@ -1,5 +1,7 @@
-"""src.services.workflow
-인스타그램 릴스 게시물 처리 파이프라인입니다.
+"""src.services.content_router.py
+SNS URL을 기반으로 플랫폼 및 콘텐츠 유형(이미지/비디오)을 감지하고,
+해당 컨텐츠를 다운로드하는 적절한 다운로드 모듈 호출하여 
+ExtractionState에 필요한 스트링 데이터를 채워주는 라우터 입니다.
 """
 import logging
 from urllib.parse import urlparse
@@ -7,7 +9,7 @@ from urllib.parse import urlparse
 from src.services.preprocess.sns import(
     get_youtube_content,
     get_instagram_image_scrapfly,
-    get_instagram_content_galleydl,
+    get_instagram_content_gallerydl,
     get_instagram_content_ytdlp
 )
 
@@ -51,7 +53,7 @@ def type_router(state: ExtractionState) -> None:
                 stream, caption = get_instagram_image_scrapfly(state)
                 if not stream:
                     # gallery-dl 폴백
-                    stream, caption = get_instagram_content_galleydl(state)
+                    stream, caption = get_instagram_content_gallerydl(state)
                 if not stream:
                     # yt-dlp 마지막 폴백
                     stream, caption = get_instagram_content_ytdlp(state)
@@ -65,7 +67,7 @@ def type_router(state: ExtractionState) -> None:
                 # yt-dlp → gallery-dl 순서
                 stream, caption = get_instagram_content_ytdlp(state)
                 if not stream:
-                    stream, caption = get_instagram_content_galleydl(state)
+                    stream, caption = get_instagram_content_gallerydl(state)
                 # State 업데이트
                 state['extractedData'].update({
                     'contentStream': stream,

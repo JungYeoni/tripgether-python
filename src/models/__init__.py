@@ -6,6 +6,7 @@ from src.models.extracted_data_dict import ExtractedDataDict
 from src.models.extraction_state import ExtractionState
 from src.models.place_extraction_request import PlaceExtractionRequest
 from src.models.place_extraction_response import PlaceExtractionResponse
+from src.models.content_info import ContentInfo
 
 __all__ = [
     "PlaceExtractionDict",
@@ -13,5 +14,6 @@ __all__ = [
     "ExtractionState",
     "PlaceExtractionRequest",
     "PlaceExtractionResponse",
+    "ContentInfo",
 ]
 

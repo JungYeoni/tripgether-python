@@ -1,3 +1,8 @@
+"""src.api.demo_router.py 
+데모 API 전용 라우터 입니다. 
+실제 파이프라인(run_video_workflow, run_image_workflow)을 실행하지 않고,
+- SNS URL에서 '캡션'만 추출한 뒤 데모용 LLM을 통해 장소 정보를 생성하는 간소화 버전 엔드포인트 입니다. 
+"""
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from src.models.place_extraction_response import PlaceExtractionResponse
