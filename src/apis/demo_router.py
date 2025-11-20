@@ -43,7 +43,7 @@ def demo_extraction(
     try:
         # 데모 파이프라인 실행
         result = demo_process(request.snsUrl)
-        print("성공")
+        logger.info(f"데모용 장소 추출 성공 및 응답 준비 완료: contentId={request.contentId}")
         
 
         return PlaceExtractionResponse(
@@ -53,10 +53,10 @@ def demo_extraction(
         )
 
     except CustomError as ce:
-        logger.error(f"데모용 장소 추출 실패: {ce.message}")
+        logger.error(f"데모용 장소 추출 실패: contentId={request.contentId}, 오류={ce.message}")
         raise HTTPException(status_code=422, detail=ce.message)
     
     except Exception as e:
-        logger.exception(f"데모용 장소 추출 중 서버 오류 발생: {str(e)}")
+        logger.exception(f"데모용 장소 추출 중 서버 오류 발생: contentId={request.contentId}, 오류={str(e)}")
         raise HTTPException(status_code=500, detail="서버 내부 오류가 발생했습니다"
 )
