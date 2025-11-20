@@ -88,15 +88,9 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         #     "Content-Type": "application/json"
         # }
 
-        headers = {}
-
-        # API Key 필요하면 추가
-        if settings.BACKEND_API_KEY:
-            headers["X-API-Key"] = settings.BACKEND_API_KEY
-
-        # JWT 필요하면 추가
-        if settings.BACKEND_JWT_TOKEN:
-            headers["Authorization"] = f"Bearer {settings.BACKEND_JWT_TOKEN}"
+        headers = {
+            "X-API-Key": settings.BACKEND_API_KEY
+        }
 
         async with httpx.AsyncClient() as client:
             response = await client.post(
