@@ -1,11 +1,19 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-19T13:48:13Z",
-    "currentVersion": "0.2.3",
+    "lastUpdated": "2025-11-20T15:55:30Z",
+    "currentVersion": "0.2.4",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 16
+    "totalReleases": 17
   },
   "releases": [
+    {
+      "version": "0.2.4",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-20",
+      "pr_number": 87,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **새로운 기능**\n  * 비동기 백그라운드 처리 방식의 위치 추출 엔드포인트 추가\n  * 백엔드 콜백 메커니즘 구현으로 처리 결과 비동기 전송\n\n* **개선사항**\n  * 시스템 로깅 강화로 모니터링 가시성 향상\n  * API 그룹 태그 정규화 및 정리\n\n* **기타**\n  * 버전 0.2.4 업데이트\n  * 백엔드 콜백 관련 설정 옵션 추가\n\n✏️ Tip: You can customize this high-level summary in your review settings.",
+      "parsed_changes": {}
+    },
     {
       "version": "0.2.3",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
