@@ -12,9 +12,10 @@ from src.services.preprocess.sns import extract_instagram_metadata, extract_yout
 from src.models.place_extraction_request import PlaceExtractionRequest
 from src.models import ExtractionState
 from src.models.callback_request import AiCallbackRequest
-from src.models.content_info import ContentInfo
+from src.models.content_info import ContentInfo 
 from src.models.place_extraction_dict import PlaceExtractionDict
 
+logging.getLogger("httpx").setLevel(logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -25,7 +26,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
     """
 
     try:
-        # 1. ExtractionState 준비
+        # ExtractionState 준비
         state = ExtractionState(
             contentId=request.contentId,
             snsUrl=request.snsUrl,
@@ -34,13 +35,13 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         logger.info(f"[Pipeline] 시작: {request.snsUrl}")
 
-        # 2. 파이프라인 실행 (동기 함수)
+        # 파이프라인 실행 (동기 함수)
         result = run_video_workflow(state)
         result_places = result.places
 
         logger.info(f"[Pipeline] 완료: 총 {len(result_places)}개 장소 추출됨")
 
-        # 3. 메타데이터 로드
+        # 메타데이터 로드
         platform = state.get("snsPlatform")
         summary = state["extractedData"].get("captionText", "")
 
@@ -50,16 +51,16 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             else extract_instagram_metadata(state)
         )
 
-        # 4. ContentInfo 구성
+        # ContentInfo 구성
         content_info = ContentInfo(
             contentId=request.contentId,
             platform=platform.upper(),
             title=meta.get("title"),
             summary=summary,
-            thumbnailUrl=meta.get("thumbnailUrl")
+            thumbnailUrl=meta.get("thumbnailUrl"),
         )
 
-        # 5. Place 리스트 구성
+        # Place 리스트 구성
         places = [
             PlaceExtractionDict(
                 name=p.name,
@@ -69,19 +70,34 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             for p in result_places
         ]
 
-        # 6. Callback payload 구성
+        # Callback payload 구성
         callback_payload = AiCallbackRequest(
             resultStatus="SUCCESS",
+            contentId=request.contentId,
+            snsPlatform = platform.upper(),
             contentInfo=content_info,
             places=places
         )
 
         logger.info(f"[Callback] 전송 준비: {settings.BACKEND_CALLBACK_URL}")
+        logger.info(f"[Debug] 현재 사용 API KEY: {settings.BACKEND_API_KEY}")
 
-        # 7. 백엔드 Callback 요청 보내기 
-        headers = {
-            "X-API-Key": settings.BACKEND_API_KEY
-        }
+        # 백엔드 Callback 요청 보내기 
+        # headers = {
+        #     "X-API-Key": settings.BACKEND_API_KEY, 
+        #     "Content-Type": "application/json"
+        # }
+
+        headers = {}
+
+        # API Key 필요하면 추가
+        if settings.BACKEND_API_KEY:
+            headers["X-API-Key"] = settings.BACKEND_API_KEY
+
+        # JWT 필요하면 추가
+        if settings.BACKEND_JWT_TOKEN:
+            headers["Authorization"] = f"Bearer {settings.BACKEND_JWT_TOKEN}"
+
         async with httpx.AsyncClient() as client:
             response = await client.post(
                 settings.BACKEND_CALLBACK_URL,
@@ -97,3 +113,4 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
     except Exception as e:
         logger.exception("[Background] 예외 발생")
         return False
+
