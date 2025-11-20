@@ -6,7 +6,7 @@ import asyncio
 import logging
 import httpx
 from src.core.config import settings
-from src.services.workflow import run_video_workflow
+from src.services.workflow import run_media_workflow
 from src.services.preprocess.sns import extract_instagram_metadata, extract_youtube_metadata
 
 from src.models.place_extraction_request import PlaceExtractionRequest
@@ -36,7 +36,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         logger.info(f"[Pipeline] 시작: {request.snsUrl}")
 
         # 파이프라인 실행
-        result = await asyncio.to_thread(run_video_workflow, state)
+        result = await asyncio.to_thread(run_media_workflow, state)
         result_places = result.places
 
         logger.info(f"[Pipeline] 완료: 총 {len(result_places)}개 장소 추출됨")

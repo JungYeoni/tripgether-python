@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 import requests
 
 from src.models import PlaceExtractionRequest, PlaceExtractionResponse, ExtractionState
-from src.services.workflow import run_image_workflow, run_video_workflow
+from src.services.workflow import run_image_workflow, run_media_workflow
 from src.services.modules.llm import get_llm_response
 # from src.services.workflow import demo_process  # FIXME: 임시로 데모 워크플로우 사용
 from src.utils.common import verify_api_key
@@ -25,7 +25,6 @@ async def extract_places(
 ):
     """
     인증(API Key): 필요  
-    JWT: 불필요  
 
     기능  
     SNS 콘텐츠 URL과 contentId를 입력받아 장소 추출 파이프라인을 비동기 방식으로 실행합니다.  

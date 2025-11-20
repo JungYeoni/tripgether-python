@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 # =============================================
 # 메인 처리 파이프라인 함수
 # =============================================
-def run_video_workflow(state: ExtractionState):
+def run_media_workflow(state: ExtractionState):
     """
     인스타그램 릴스 URL을 입력받아 모든 처리 파이프라인을 실행하고 최종 결과를 반환합니다.
     모든 단계에서 예외 처리를 수행하여 안정성을 확보합니다.
@@ -38,22 +38,10 @@ def run_video_workflow(state: ExtractionState):
 
         # 이미지인 경우 별도 처리
         if state['contentType'] == 'image':
-            image_streams = state['extractedData'].get('imageStream')
-            
-            # None 또는 빈 리스트 검증
-            if not image_streams:
-                logger.error("이미지 스트림이 없습니다.")
-                raise CustomError("이미지 스트림을 가져오지 못했습니다.")
-            
             ocr_list = []
-            for idx, img in enumerate(image_streams):
-                if img is None:
-                    logger.warning(f"이미지 {idx}가 None입니다. 건너뜁니다.")
-                    continue
+            for img in state['extractedData']['imageStream']:
                 txt = get_post_text(img)
-                if txt:  # 빈 문자열이 아닌 경우만 추가
-                    ocr_list.append(txt)
-            
+                ocr_list.append(txt)
             ocr_text = "\n".join(ocr_list)
             state['extractedData'].update({'ocrText': ocr_text})
             logger.info("이미지 기반 텍스트 추출 완료")
@@ -129,7 +117,6 @@ def run_image_workflow(state: ExtractionState):
         logger.exception(f"이미지 파이프라인 실행 중 예기치 않은 오류 발생")
         raise CustomError(f"이미지 처리 실패: {str(e)}")
 
-
 # NOTE: 데모용 간소화 파이프라인
 def demo_process(url: str):
     """
@@ -141,7 +128,7 @@ def demo_process(url: str):
         caption = extract_caption(url)
         result = get_llm_response_demo(caption)
 
-        print(f"결과: {result}")
+        logger.info(f"결과: {result}")
         if not result:
             raise CustomError("LLM 응답을 받지 못했습니다")
 
