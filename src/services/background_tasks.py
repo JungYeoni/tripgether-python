@@ -80,7 +80,8 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         )
 
         logger.info(f"[Callback] 전송 준비: {settings.BACKEND_CALLBACK_URL}")
-        logger.info(f"[Debug] 현재 사용 API KEY: {settings.BACKEND_API_KEY}")
+        # logger.info(f"[Callback Request Headers] {headers}")
+
 
         # 백엔드 Callback 요청 보내기 
         # headers = {
