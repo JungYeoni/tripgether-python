@@ -61,10 +61,10 @@ def get_llm_response(state: ExtractionState) -> None:
             "response_json_schema": PlaceExtractionDictList.model_json_schema(),
         },
     )
-    print("LLM 응답 수신 완료")
+    logger.info("LLM 응답 수신 완료")
 
     result = PlaceExtractionDictList.model_validate_json(response.text)
-    print(result)
+    logger.info(f"LLM 추출 결과: {result}")
     
     state.update({'result': result})
 
@@ -96,9 +96,9 @@ def get_llm_response_demo(caption: str):
             "response_json_schema": PlaceExtractionDictList.model_json_schema(),
         },
     )
-    print("LLM 응답 수신 완료")
+    logger.info("LLM 응답 수신 완료 (Demo)")
 
     result = PlaceExtractionDictList.model_validate_json(response.text)
-    print(result)
+    logger.info(f"LLM 데모 추출 결과: {result}")
     
     return result
