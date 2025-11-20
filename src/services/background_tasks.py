@@ -35,8 +35,8 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         logger.info(f"[Pipeline] 시작: {request.snsUrl}")
 
-        # 파이프라인 실행 (동기 함수)
-        result = run_video_workflow(state)
+        # 파이프라인 실행
+        result = await asyncio.to_thread(run_video_workflow, state)
         result_places = result.places
 
         logger.info(f"[Pipeline] 완료: 총 {len(result_places)}개 장소 추출됨")
@@ -45,11 +45,10 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         platform = state.get("snsPlatform")
         summary = state["extractedData"].get("captionText", "")
 
-        meta = (
-            extract_youtube_metadata(state)
-            if platform == "youtube"
-            else extract_instagram_metadata(state)
-        )
+        if platform == "youtube":
+            meta = await asyncio.to_thread(extract_youtube_metadata, state)
+        else:
+            meta = await asyncio.to_thread(extract_instagram_metadata, state)
 
         # ContentInfo 구성
         content_info = ContentInfo(
