@@ -58,7 +58,7 @@ def extract_places_robust(
     try:
         # 파이프라인 실행
         result = run_video_workflow(state)
-        print("성공")
+        logger.info(f"워크플로우 실행 완료: 플랫폼={state.get('snsPlatform')}, 타입={state.get('contentType')}")
         
 
         return PlaceExtractionResponse(
