@@ -7,7 +7,7 @@ from src.models.place_extraction_response import PlaceExtractionResponse
 from src.models.place_extraction_request import PlaceExtractionRequest
 from src.models.extraction_state import ExtractionState
 from src.models.place_extraction_dict import PlaceExtractionDict, PlaceExtractionDictList
-from src.services.workflow import run_video_workflow
+from src.services.workflow import run_media_workflow
 from src.utils.common import verify_api_key
 from src.core.exceptions import CustomError
 
@@ -57,7 +57,7 @@ def extract_places_robust(
 
     try:
         # 파이프라인 실행
-        result = run_video_workflow(state)
+        result = run_media_workflow(state)
         logger.info(f"워크플로우 실행 완료: 플랫폼={state.get('snsPlatform')}, 타입={state.get('contentType')}")
         
 
