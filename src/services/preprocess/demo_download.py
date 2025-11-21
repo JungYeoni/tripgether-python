@@ -3,7 +3,9 @@ import requests
 import os
 from pathlib import Path
 from urllib.parse import urlparse
+import logging
 
+logger = logging.getLogger(__name__)
 
 def extract_caption(url: str):
     ydl_opts = {
@@ -12,6 +14,8 @@ def extract_caption(url: str):
         'extract_flat': False,
     }
     
+    logger.info(f"캡션 추출 시작: {url}")
+
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)
         
@@ -78,7 +82,7 @@ def download_instagram_complete(url, output_path='./downloads'):
                         
                         if download_image(thumbnail_url, filepath):
                             results['downloaded_files'].append(filename)
-                            print(f"✓ 사진 다운로드: {filename}")
+                            logger.info(f"[{idx}] 사진 다운로드 성공: {filename}")
             
             # 단일 미디어인 경우
             else:
@@ -100,10 +104,10 @@ def download_instagram_complete(url, output_path='./downloads'):
                     
                     if download_image(thumbnail_url, filepath):
                         results['downloaded_files'].append(filename)
-                        print(f"✓ 사진 다운로드: {filename}")
+                        logger.info(f"단일 사진 다운로드 성공: {filename}")
         
         except Exception as e:
-            print(f"처리 중 에러: {e}")
+            logger.info(f"인스타그램 미디어 처리 중 에러 발생: {e}")
     
     return results
 
@@ -120,7 +124,7 @@ def download_image(url, filepath):
             f.write(response.content)
         return True
     except Exception as e:
-        print(f"이미지 다운로드 실패 ({url}): {e}")
+        logger.info(f"이미지 다운로드 실패 ({url}): {e}")
         return False
 
 # 사용 예시

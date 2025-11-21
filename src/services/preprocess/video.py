@@ -20,6 +20,7 @@ import logging
 from src.services.modules.ocr import get_post_text
 from src.models import ExtractionState
 from src.core.exceptions import CustomError
+from src.utils.common import validate_image_stream
 
 logger = logging.getLogger(__name__)
 
@@ -183,8 +184,17 @@ def extract_unique_subtitle_frames(
         proc_extract = subprocess.Popen(cmd_extract, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         frame_bytes, _ = proc_extract.communicate(input=video_bytes)
         
-        if frame_bytes:
-            final_frames.append((t, BytesIO(frame_bytes)))
+        # 빈 프레임 검증 강화
+        if frame_bytes and len(frame_bytes) > 0:
+            try:
+                # 유효한 이미지인지 검증
+                test_stream = BytesIO(frame_bytes)
+                Image.open(test_stream).verify()  # 이미지 유효성 검증
+                test_stream.seek(0)
+                final_frames.append((t, test_stream))
+            except Exception as e:
+                logger.warning(f"프레임 {t}초 유효성 검증 실패: {e}. 건너뜁니다.")
+                continue
 
     return final_frames
 
@@ -215,7 +225,13 @@ def extract_text_from_frames(unique_image_frames):
     ocr_texts = []
     for idx, (timestamp, frame_stream) in enumerate(unique_image_frames):
         try:
-            text_from_frame = get_post_text(frame_stream)
+            # 프레임 데이터 검증
+            is_valid, validated_stream = validate_image_stream(frame_stream)
+            if not is_valid or validated_stream is None:
+                logger.warning(f"프레임 {idx} (타임스탬프: {timestamp}초)가 유효하지 않습니다. 건너뜁니다.")
+                continue
+            
+            text_from_frame = get_post_text(validated_stream)
             
             if text_from_frame is None:
                 continue
@@ -227,12 +243,12 @@ def extract_text_from_frames(unique_image_frames):
             
             if text_str:
                 ocr_texts.append(text_str)
-                print(f"[프레임 {idx}] OCR: {text_str[:30]}...")
+                logger.info(f"[프레임 {idx}] OCR: {text_str[:30]}...")
         
         except Exception as e:
-            print(f"프레임 {idx} OCR 오류: {e}")
+            logger.error(f"프레임 {idx} OCR 오류: {e}")
             continue
-    return "/n".join(ocr_texts)
+    return "\n".join(ocr_texts)  # "/n" → "\n" 수정
 
 
 # =============================================
