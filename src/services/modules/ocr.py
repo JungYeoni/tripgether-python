@@ -2,18 +2,30 @@
 인스타그램 게시물 이미지의 텍스트를 OCR을 통해 추출합니다.
 """
 import requests
-import json
 import logging
 from io import BytesIO
-import easyocr
+from typing import Union
 from src.core.config import settings
+from src.utils.common import validate_image_stream
 
 logger = logging.getLogger(__name__)
 
 # =============================================
-# OCR 처리 함수
+# OCR 처리 함수 (Upstage 단독)
 # =============================================
 def get_post_text_upstage(image_stream: BytesIO) -> str:
+    """
+    Upstage OCR API로 이미지에서 텍스트 추출
+
+    Args:
+        image_stream: 이미지 스트림
+
+    Returns:
+        str: 추출된 텍스트
+
+    Raises:
+        Exception: API 호출 실패 또는 응답 형식 오류
+    """
     url = "https://api.upstage.ai/v1/document-digitization"
     headers = {
         "Authorization": f"Bearer {settings.UPSTAGE_API_KEY}"
@@ -24,63 +36,47 @@ def get_post_text_upstage(image_stream: BytesIO) -> str:
     }
     data = {"model": "ocr"}
 
-    response = requests.post(url, headers=headers, files=files, data=data)
-    print("ocr 처리 완료")
-    print(response.json()['text'])
-    
-    return(response.json()['text'])
+    response = requests.post(url, headers=headers, files=files, data=data, timeout=30)
+    response.raise_for_status()  # HTTP 에러 발생 시 예외 발생
 
+    response_data = response.json()
 
-def get_post_text_easyocr(image_stream: BytesIO) -> str:
-    """EasyOCR로 이미지에서 텍스트 추출"""
-    try:
-        easyocr_reader = easyocr.Reader(['ko', 'en'], gpu=False)
-    except Exception as e:
-        logger.warning(f"EasyOCR 초기화 실패: {e}. OCR 처리를 건너뜁니다.")
-        return ""
+    # 응답 검증
+    if 'text' not in response_data:
+        raise KeyError("Upstage OCR 응답에 'text' 키가 없습니다")
 
-    if easyocr_reader is None:
-        logger.error("EasyOCR 실패: 리더기가 초기화되지 않았습니다.")
-        return ""
-    
-    try:
-        image_bytes = image_stream.read()
+    ocr_text = response_data['text']
+    logger.info("Upstage OCR 처리 완료")
 
-        result = easyocr_reader.readtext(image_bytes)
+    return ocr_text
 
-        if not result:
-            return ""
-        
-        text_list = [text for (bbox, text, prob) in result]
-        full_text = " ".join(text_list)
-
-        logger.info("OCR 1 프레임 처리 완료 (EasyOCR)")
-        return full_text
-
-    except Exception as e:
-        logger.exception("EasyOCR 처리 중 오류 발생")
-        return "" 
-    
 
 # =============================================
-# 메인 OCR 함수
+# 메인 OCR 함수 (Upstage OCR)
 # =============================================
-def get_post_text(image_stream: BytesIO) -> str:
-    """Upstage OCR 우선 시도, 실패 시 EasyOCR 사용"""
-    try:
-        ocr_text = get_post_text_upstage(image_stream)
-        if ocr_text:
-            return ocr_text
-        else:
-            logger.warning("Upstage OCR: 텍스트를 추출하지 못했습니다. EasyOCR로 대체합니다.")
-    except Exception as e:
-        logger.warning(f"Upstage OCR 실패: {e}. EasyOCR로 대체합니다.")
+def get_post_text(image_stream: Union[BytesIO, bytes]) -> str:
+    """
+    Upstage OCR로 이미지에서 텍스트 추출
+
+    Args:
+        image_stream: 이미지 스트림 (BytesIO 또는 bytes)
+
+    Returns:
+        str: 추출된 텍스트 (실패 시 빈 문자열)
+
+    Note:
+        OCR 실패 시 빈 문자열을 반환하며, 파이프라인은 계속 진행됩니다.
+    """
+    # 이미지 스트림 검증 및 변환
+    is_valid, validated_stream = validate_image_stream(image_stream)
+    if not is_valid or validated_stream is None:
+        logger.warning("유효하지 않은 이미지 스트림입니다. OCR을 건너뜁니다.")
+        return ""
 
     try:
-        image_stream.seek(0)
-        ocr_text = get_post_text_easyocr(image_stream)
-        return ocr_text
+        ocr_text = get_post_text_upstage(validated_stream)
+        return ocr_text if ocr_text else ""
+
     except Exception as e:
-        logger.error(f"EasyOCR 실패: {e}. OCR 처리에 실패했습니다.")
+        logger.warning(f"Upstage OCR 실패: {e}. OCR 없이 계속 진행합니다.")
         return ""
-    
