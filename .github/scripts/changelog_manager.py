@@ -33,6 +33,53 @@ def _normalize_text(text: str) -> str:
     return html.unescape(text).strip()
 
 
+def _clean_summary_noise(text: str) -> str:
+    """
+    Summary 텍스트에서 불필요한 노이즈 제거.
+
+    제거 대상:
+    1. HTML 주석 (<!-- ... -->)
+    2. CodeRabbit Tip 메시지 (여러 형식)
+    3. 남은 HTML 태그
+    4. 불필요한 연속 빈 줄
+
+    Args:
+        text: 원본 텍스트
+
+    Returns:
+        정리된 텍스트
+    """
+    if not text:
+        return text
+
+    # 1. HTML 주석 제거 (<!-- ... -->)
+    text = re.sub(r'<!--.*?-->', '', text, flags=re.DOTALL)
+
+    # 2. CodeRabbit Tip 줄 제거 (여러 패턴)
+    # 패턴 1: ✏️ Tip: ... (이모지 포함)
+    text = re.sub(r'^.*?✏️\s*Tip:.*$', '', text, flags=re.MULTILINE)
+
+    # 패턴 2: <sub>✏️ Tip: ...</sub> (HTML 태그로 감싼 경우)
+    text = re.sub(r'<sub>.*?✏️\s*Tip:.*?</sub>', '', text, flags=re.IGNORECASE | re.DOTALL)
+
+    # 패턴 3: Tip: ... (이모지 없이 시작하는 경우)
+    text = re.sub(r'^\s*Tip:.*$', '', text, flags=re.MULTILINE | re.IGNORECASE)
+
+    # 패턴 4: <sub>Tip: ...</sub> (이모지 없는 HTML 태그)
+    text = re.sub(r'<sub>\s*Tip:.*?</sub>', '', text, flags=re.IGNORECASE | re.DOTALL)
+
+    # 3. 남은 HTML 태그 제거
+    text = re.sub(r'<[^>]+>', '', text)
+
+    # 4. 연속된 빈 줄 정리 (3개 이상 → 2개)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+
+    # 5. 앞뒤 공백 제거
+    text = text.strip()
+
+    return text
+
+
 # ------------------------- Summary HTML 파서 -------------------------
 
 class _SummaryHTMLParser(HTMLParser):
@@ -139,12 +186,10 @@ def _parse_summary_by_coderabbit(html_content: str) -> dict:
 
 def _parse_summary_markdown(md_content: str) -> dict:
     """
-    Markdown 형식의 CodeRabbit Summary 파싱.
+    Markdown 형식의 CodeRabbit Summary 파싱 (3단계 폴백).
 
     예상 형식:
     ## Summary by CodeRabbit
-
-    ## 릴리스 노트
 
     * **버그 수정**
       * OCR 입력 처리 개선으로 다양한 형식 지원
@@ -153,39 +198,46 @@ def _parse_summary_markdown(md_content: str) -> dict:
     * **Chores**
       * 버전 0.1.39로 업그레이드
 
-    또는 bold 없는 형식도 지원:
-
-    * 신기능
-      * FastAPI 앱용 Docker 이미지 및 컨테이너 실행 설정 제공
-
     Returns:
         dict: {category_key: {title: str, items: [str]}}
     """
+    # 1단계: 정밀 파싱 (현재 CodeRabbit 형식)
+    detected = _parse_markdown_precise(md_content)
+    if detected:
+        return detected
+
+    # 2단계: 관대한 파싱 (형식 변형 대응)
+    detected = _parse_markdown_lenient(md_content)
+    if detected:
+        return detected
+
+    # 3단계: 휴리스틱 파싱 (최후 수단)
+    return _parse_markdown_heuristic(md_content)
+
+
+def _parse_markdown_precise(md_content: str) -> dict:
+    """
+    정밀 파서: 현재 CodeRabbit 형식에 최적화.
+
+    형식: * **카테고리**\n  * 항목
+    """
     detected: dict[str, dict] = {}
 
-    # 패턴 1: * **카테고리** (bold 있음)
-    pattern_bold = r'\* \*\*(.+?)\*\*\s*\n((?:  \* .+(?:\n|$))*)'
-    matches_bold = re.findall(pattern_bold, md_content, re.MULTILINE)
+    # 패턴 1: * **카테고리** (bold 있음, 들여쓰기 2칸)
+    pattern_bold = r'\*\s*\*\*(.+?)\*\*\s*\n((?:\s{2}\*\s+.+(?:\n|$))*)'
+    matches = re.findall(pattern_bold, md_content, re.MULTILINE)
 
-    # 패턴 2: * 카테고리 (bold 없음)
-    pattern_plain = r'^\* ([^\*\n]+?)\s*\n((?:  \* .+(?:\n|$))+)'
-    matches_plain = re.findall(pattern_plain, md_content, re.MULTILINE)
-
-    # 두 결과 합치기
-    all_matches = matches_bold + matches_plain
-
-    for idx, (category_title, items_text) in enumerate(all_matches):
+    for idx, (category_title, items_text) in enumerate(matches):
         category_title = category_title.strip()
 
         # 항목 추출: "  * 항목 내용"
-        item_pattern = r'  \* (.+)'
+        item_pattern = r'\s{2}\*\s+(.+)'
         items = re.findall(item_pattern, items_text)
         items = [item.strip() for item in items if item.strip()]
 
         if not category_title and not items:
             continue
 
-        # 기존 HTML 파서와 동일한 키 생성 로직
         safe_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', category_title.lower()).strip('_')
         if not safe_key:
             safe_key = f"category_{idx}"
@@ -194,6 +246,137 @@ def _parse_summary_markdown(md_content: str) -> dict:
             'title': category_title,
             'items': items,
         }
+
+    return detected
+
+
+def _parse_markdown_lenient(md_content: str) -> dict:
+    """
+    관대한 파서: 형식 변형에 대응.
+
+    지원:
+    - 들여쓰기 1~8칸 (탭 포함)
+    - bold 선택적 (**제목** 또는 제목)
+    - 다양한 리스트 마커 (*, -, +, 숫자.)
+    - 빈 줄 허용
+    """
+    # 탭을 공백 4개로 변환
+    content = md_content.replace('\t', '    ')
+
+    detected: dict[str, dict] = {}
+
+    # 패턴: 카테고리 + 중첩 항목
+    # (?:^|\n) : 줄 시작
+    # [\*\-\+] : 리스트 마커
+    # \s*\*\*? : bold 시작 (선택)
+    # ([^\*\n]+?) : 카테고리명
+    # \*\*?\s* : bold 끝 (선택)
+    pattern = r'(?:^|\n)([\*\-\+]|\d+\.)\s*(\*\*)?([^\*\n]+?)(\*\*)?\s*\n((?:(?:^|\n)\s{1,8}[\*\-\+]\s+.+)*)'
+
+    matches = re.findall(pattern, content, re.MULTILINE)
+
+    for idx, (marker, bold_start, category_title, bold_end, items_text) in enumerate(matches):
+        category_title = category_title.strip()
+
+        # 항목 추출: 들여쓰기 있는 리스트
+        item_pattern = r'(?:^|\n)\s{1,8}[\*\-\+]\s+(.+)'
+        items = re.findall(item_pattern, items_text, re.MULTILINE)
+        items = [item.strip() for item in items if item.strip()]
+
+        if not category_title and not items:
+            continue
+
+        # 너무 긴 제목은 카테고리가 아닐 가능성
+        if len(category_title) > 100:
+            continue
+
+        safe_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', category_title.lower()).strip('_')
+        if not safe_key:
+            safe_key = f"category_{idx}"
+
+        detected[safe_key] = {
+            'title': category_title,
+            'items': items,
+        }
+
+    return detected
+
+
+def _parse_markdown_heuristic(md_content: str) -> dict:
+    """
+    휴리스틱 파서: 줄 단위로 카테고리/항목 추론 (최후 수단).
+
+    규칙:
+    1. Bold 텍스트(**...**) 또는 대문자 시작 짧은 줄 → 카테고리
+    2. 들여쓰기 있는 줄 → 항목
+    3. 리스트 마커 제거하여 텍스트 추출
+    """
+    lines = md_content.split('\n')
+    detected: dict[str, dict] = {}
+    current_category = None
+    current_key = None
+
+    for line in lines:
+        stripped = line.strip()
+
+        # 빈 줄 무시
+        if not stripped:
+            continue
+
+        # HTML 주석 무시
+        if stripped.startswith('<!--') or stripped.startswith('##'):
+            continue
+
+        # 규칙 1: Bold 텍스트 → 카테고리
+        bold_match = re.search(r'\*\*([^\*]+)\*\*', stripped)
+        if bold_match:
+            title = bold_match.group(1).strip()
+            # 리스트 마커 제거
+            title = re.sub(r'^[\*\-\+\d\.]+\s*', '', title).strip()
+
+            if title and len(title) < 100:
+                current_category = title
+                current_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', title.lower()).strip('_')
+                if not current_key:
+                    current_key = f"category_{len(detected)}"
+
+                detected[current_key] = {
+                    'title': current_category,
+                    'items': []
+                }
+            continue
+
+        # 규칙 2: 들여쓰기 있는 줄 → 항목
+        if line.startswith((' ', '\t')) and stripped:
+            # 리스트 마커 제거
+            item = re.sub(r'^[\*\-\+\d\.]+\s*', '', stripped).strip()
+
+            # HTML 태그 제거
+            item = re.sub(r'<[^>]+>', '', item).strip()
+
+            if current_key and item and len(item) > 3:
+                detected[current_key]['items'].append(item)
+            continue
+
+        # 규칙 3: 짧은 대문자 시작 줄 → 카테고리 후보
+        if stripped and len(stripped) < 50 and stripped[0].isupper():
+            # 리스트 마커 제거
+            title = re.sub(r'^[\*\-\+\d\.]+\s*', '', stripped).strip()
+
+            if title and not any(c in title for c in ['http', '://', '```']):
+                current_category = title
+                current_key = re.sub(r'[^a-zA-Z0-9가-힣]', '_', title.lower()).strip('_')
+                if not current_key:
+                    current_key = f"category_{len(detected)}"
+
+                if current_key not in detected:
+                    detected[current_key] = {
+                        'title': current_category,
+                        'items': []
+                    }
+
+    # 빈 카테고리 제거
+    detected = {k: v for k, v in detected.items() if v.get('items')}
 
     return detected
 
@@ -254,19 +437,44 @@ def cmd_update_from_summary() -> int:
         # HTML vs Markdown 자동 감지
         is_html = content.strip().startswith('<') or '<h2>' in content or '<ul>' in content
 
+        parse_method = 'unknown'
+        categories = {}
+
         if is_html:
-            # HTML 파싱 (Public 레포 방식)
+            print("🔍 HTML 형식 감지 (Public 레포 또는 HTML body)")
+            # HTML 파싱 체인
             categories = _parse_summary_by_coderabbit(content)
-            if not categories:
+            if categories:
+                parse_method = 'html_primary'
+                print(f"✅ HTML 파서로 파싱 성공: {len(categories)}개 카테고리")
+            else:
                 categories = _detect_categories_legacy(content)
+                if categories:
+                    parse_method = 'html_legacy'
+                    print(f"✅ Legacy HTML 파서로 파싱 성공: {len(categories)}개 카테고리")
+
             # HTML 태그 제거하여 raw_summary 생성
             raw_summary = re.sub(r'<[^>]*>', '', content).strip()
+            # 노이즈 제거 (HTML 주석, Tip 등)
+            raw_summary = _clean_summary_noise(raw_summary)
         else:
-            # Markdown 파싱 (Private 레포 방식)
+            print("🔍 Markdown 형식 감지 (Private 레포)")
+            # Markdown 파싱 체인 (3단계)
             categories = _parse_summary_markdown(content)
-            # Markdown은 그대로 사용
-            raw_summary = content.strip()
+            if categories:
+                # _parse_summary_markdown 내부에서 어느 파서가 성공했는지 확인
+                # (간접적으로 추론)
+                parse_method = 'markdown_multi_stage'
+                print(f"✅ Markdown 파서로 파싱 성공: {len(categories)}개 카테고리")
+            else:
+                parse_method = 'markdown_failed'
+                print("⚠️ Markdown 파싱 실패, raw_summary만 저장")
 
+            # Markdown은 그대로 사용 후 노이즈 제거
+            raw_summary = content.strip()
+            raw_summary = _clean_summary_noise(raw_summary)
+
+        # 파싱 결과가 없어도 raw_summary는 항상 저장
         new_release = {
             "version": version,
             "project_type": project_type,
@@ -274,9 +482,22 @@ def cmd_update_from_summary() -> int:
             "pr_number": pr_number,
             "raw_summary": raw_summary,
             "parsed_changes": {},
+            "parse_method": parse_method,  # 디버깅용
         }
+
+        # 파싱된 카테고리 추가
         for key, value in (categories or {}).items():
             new_release["parsed_changes"][key] = value
+
+        # 파싱 결과 요약 출력
+        print("\n📊 파싱 결과:")
+        print(f"  - 파싱 방식: {parse_method}")
+        print(f"  - raw_summary 길이: {len(raw_summary)} 문자")
+        print(f"  - 파싱된 카테고리: {len(categories)}개")
+        for key, value in (categories or {}).items():
+            title = value.get('title', key)
+            items_count = len(value.get('items', []))
+            print(f"    • {title}: {items_count}개 항목")
 
         try:
             with open('CHANGELOG.json', 'r', encoding='utf-8') as f:
@@ -302,7 +523,7 @@ def cmd_update_from_summary() -> int:
         with open('CHANGELOG.json', 'w', encoding='utf-8') as f:
             json.dump(changelog_data, f, indent=2, ensure_ascii=False)
 
-        print("✅ CHANGELOG.json 업데이트 완료!")
+        print("\n✅ CHANGELOG.json 업데이트 완료!")
         return 0
     except Exception as e:
         print(f"❌ update-from-summary 실패: {e}")
@@ -311,7 +532,7 @@ def cmd_update_from_summary() -> int:
 
 
 def cmd_generate_md() -> int:
-    """CHANGELOG.json을 기반으로 CHANGELOG.md 재생성."""
+    """CHANGELOG.json을 기반으로 CHANGELOG.md 재생성 (파싱 실패 시 raw_summary 폴백)."""
     try:
         with open('CHANGELOG.json', 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -328,25 +549,50 @@ def cmd_generate_md() -> int:
             f.write("---\n\n")
 
             for release in data.get('releases', []):
-                f.write(f"## [{release.get('version')}] - {release.get('date')}\n\n")
+                version = release.get('version', 'Unknown')
+                date = release.get('date', 'Unknown')
                 pr_number = release.get('pr_number')
+                parse_method = release.get('parse_method', 'unknown')
+
+                f.write(f"## [{version}] - {date}\n\n")
+
                 if pr_number is not None:
                     f.write(f"**PR:** #{pr_number}  \n\n")
 
                 parsed = release.get('parsed_changes') or {}
-                for _, items in parsed.items():
-                    if not items:
-                        continue
-                    if isinstance(items, dict) and 'items' in items:
-                        actual_items = items.get('items') or []
-                        title = items.get('title') or ''
+
+                if parsed:
+                    # 구조화된 데이터 출력 (파싱 성공)
+                    for _, items in parsed.items():
+                        if not items:
+                            continue
+                        if isinstance(items, dict) and 'items' in items:
+                            actual_items = items.get('items') or []
+                            title = items.get('title') or ''
+                        else:
+                            actual_items = items
+                            title = _normalize_text(_)
+
+                        f.write(f"**{title}**\n")
+                        for item in actual_items:
+                            f.write(f"- {item}\n")
+                        f.write("\n")
+                else:
+                    # 파싱 실패 시 raw_summary 그대로 출력
+                    raw_summary = release.get('raw_summary', '').strip()
+                    if raw_summary:
+                        # 모든 노이즈 제거 (HTML 주석, Tip, 태그 등)
+                        raw_summary = _clean_summary_noise(raw_summary)
+
+                        # 정리 후에도 내용이 있으면 Markdown 서식 유지하여 출력
+                        if raw_summary:
+                            f.write(raw_summary + "\n\n")
+                        else:
+                            # 노이즈만 있고 실제 내용이 없었던 경우
+                            f.write("*변경사항 정보 없음*\n\n")
                     else:
-                        actual_items = items
-                        title = _normalize_text(_)
-                    f.write(f"**{title}**\n")
-                    for item in actual_items:
-                        f.write(f"- {item}\n")
-                    f.write("\n")
+                        # 정말 아무것도 없을 때
+                        f.write("*변경사항 정보 없음*\n\n")
 
                 f.write("---\n\n")
 
@@ -354,6 +600,7 @@ def cmd_generate_md() -> int:
         return 0
     except Exception as e:
         print(f"❌ CHANGELOG.md 생성 실패: {e}")
+        traceback.print_exc()
         return 1
 
 
