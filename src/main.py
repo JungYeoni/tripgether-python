@@ -18,22 +18,13 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
-    애플리케이션 수명주기 관리 (Spring의 @PostConstruct와 유사)
+    애플리케이션 수명주기 관리
 
-    앱 시작 시: EasyOCR Reader 사전 초기화
+    앱 시작 시: 필요한 초기화 수행
     앱 종료 시: 리소스 정리 (필요 시)
     """
     # ========== 시작 단계 ==========
     logger.info("=== 애플리케이션 시작: 초기화 중 ===")
-
-    try:
-        # EasyOCR Reader 사전 초기화 (백그라운드에서 실행)
-        from src.services.modules.ocr import get_easyocr_reader
-        logger.info("EasyOCR Reader 사전 초기화 시작...")
-        get_easyocr_reader()  # 첫 요청에서 대기하지 않도록 미리 로드
-        logger.info("EasyOCR Reader 사전 초기화 완료")
-    except Exception as e:
-        logger.error(f"EasyOCR 초기화 중 오류 발생 (앱은 계속 실행됨): {e}")
 
     logger.info("=== 애플리케이션 준비 완료 ===")
 
