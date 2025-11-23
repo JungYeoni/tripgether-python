@@ -1,11 +1,20 @@
 {
   "metadata": {
-    "lastUpdated": "2025-11-21T01:39:30Z",
-    "currentVersion": "0.2.6",
+    "lastUpdated": "2025-11-23T11:20:48Z",
+    "currentVersion": "0.2.7",
     "projectType": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
-    "totalReleases": 19
+    "totalReleases": 20
   },
   "releases": [
+    {
+      "version": "0.2.7",
+      "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
+      "date": "2025-11-23",
+      "pr_number": 97,
+      "raw_summary": "## Summary by CodeRabbit\n\n## 릴리스 노트\n\n* **Documentation**\n  * 버전 배지를 v0.2.6으로 업데이트했습니다.\n\n* **Chores**\n  * 프로젝트 버전을 0.2.7로 업데이트했습니다.\n  * 메타데이터 및 플러터 참조를 최신 버전으로 동기화했습니다.",
+      "parsed_changes": {},
+      "parse_method": "unknown"
+    },
     {
       "version": "0.2.6",
       "project_type": "project_type: 'python' # spring, flutter, react, react-native, react-native-expo, node, python, basic",
