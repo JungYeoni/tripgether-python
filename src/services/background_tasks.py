@@ -62,20 +62,32 @@ async def send_failed_callback(request: PlaceExtractionRequest, exc: Exception):
     """
     예외 발생 시 FAILED 상태의 콜백을 전송하는 헬퍼 함수 
     """
+    # URL에서 플랫폼 추출 (간단한 추출)
+    url = request.snsUrl.lower()
+    if "youtube.com" in url or "youtu.be" in url:
+        sns_platform = "YOUTUBE"
+        platform = "YOUTUBE"
+    elif "instagram.com" in url:
+        sns_platform = "INSTAGRAM"
+        platform = "INSTAGRAM"
+    else:
+        sns_platform = "INSTAGRAM"  # 기본값
+        platform = "UNKNOWN"
+    
     faliled_content_info = ContentInfo(
         contentId=request.contentId,
-        platform="UNKNOWN",
+        platform=platform,
         title=f"Error: {type(exc).__name__}",
         summary=str(exc), # 에러메시지를 summary에 포함하여 벡엔드에 전달 
         thumbnailUrl=None
     )
 
     failed_payload = AiCallbackRequest(
-        resultStatus="FAILED",
         contentId=request.contentId,
-        snsPlatform="UNKNOWN",
+        resultStatus="FAILED",
+        snsPlatform=sns_platform,
         contentInfo=faliled_content_info,
-        palces=[]
+        places=[]
     )
 
     # send_callback 함수 호출 
@@ -134,11 +146,12 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         # Callback payload 구성 (SUCCESS)
         callback_payload = AiCallbackRequest(
-            resultStatus="SUCCESS",
             contentId=request.contentId,
-            snsPlatform = platform.upper(),
+            resultStatus="SUCCESS",
+            snsPlatform=platform.upper(),
             contentInfo=content_info,
-            places=places
+            places=places,
+            rawData=None  # 추후 로직 확장 시 추가
         )
 
         # 백엔드 Callback 요청 보내기
