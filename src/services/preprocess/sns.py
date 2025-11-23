@@ -311,6 +311,112 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         return None, ""
 
 
+
+# def get_instagram_content_gallerydl(state: ExtractionState) -> tuple[BytesIO | None, str]:
+#     """
+#     gallery-dl을 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
+#     - 릴스(/reel, /reels) 및 IGTV(/tv): mp4 비디오 반환
+#     - 이미지(/p): 단일 이미지 또는 캐러셀의 특정 이미지를 BytesIO로 반환
+#       (여러 장인 경우 ?img_index=K 쿼리를 존중; 없으면 첫 장)
+
+#     Args:
+#         url: 인스타그램 URL (/reel|/reels|/tv|/p)
+
+#     Returns:
+#         (stream: BytesIO, caption_txt: str)
+#     """
+#     url = state.get('snsUrl')
+
+#     def _get_img_index(u: str) -> int | None:
+#         q = parse_qs(urlparse(u).query)
+#         if "img_index" in q and q["img_index"]:
+#             try:
+#                 # 인스타 UI는 보통 1-based로 보이므로 최소 1로 보정
+#                 return max(1, int(q["img_index"][0]))
+#             except ValueError:
+#                 return None
+#         return None
+
+#     shortcode = extract_instagram_id(url)
+
+#     with tempfile.TemporaryDirectory() as tmpdir:
+#         try:
+#             logger.info(f"[{shortcode}] 1/2 - gallery-dl 다운로드 시작...")
+
+#             proc = subprocess.run(
+#                 [
+#                     "gallery-dl",
+#                     "--destination", tmpdir,
+#                     "--write-info-json",  # 메타데이터 저장
+#                     url
+#                 ],
+#                 capture_output=True,
+#                 text=True,
+#                 check=True,
+#                 timeout=60  # 네트워크 상황 대비 약간 여유
+#             )
+
+#             logger.info(f"[{shortcode}] 1/2 - 메타데이터/파일 확보 완료.")
+#             logger.info(f"[{shortcode}] 2/2 - 비디오/이미지 메모리 로드 중...")
+
+#             caption_txt = ""
+#             json_files = sorted(Path(tmpdir).rglob("*.info.json"))
+#             if json_files:
+#                 try:
+#                     with open(json_files[0], "r", encoding="utf-8") as f:
+#                         metadata = json.load(f)
+#                         caption_txt = metadata.get("caption") or metadata.get("description") or ""
+#                 except Exception as e:
+#                     logger.warning(f"[{shortcode}] 메타데이터 읽기 실패: {e}")
+
+#             # 1) 비디오 우선 탐색 (릴스/IGTV)
+#             video_files = sorted(Path(tmpdir).rglob("*.mp4"))
+#             if video_files:
+#                 video_path = video_files[0]
+#                 with open(video_path, "rb") as f:
+#                     stream = BytesIO(f.read())
+#                 logger.info(f"[{shortcode}] 비디오 다운로드 완료 (메모리).")
+#                 return stream, caption_txt
+
+#             # 2) 비디오가 없다면 이미지 탐색 (/p/)
+#             image_files = []
+#             for pattern in ("*.jpg", "*.jpeg", "*.png", "*.webp"):
+#                 image_files.extend(Path(tmpdir).rglob(pattern))
+#             image_files = sorted(image_files)
+
+#             if not image_files:
+#                 logger.error(f"[{shortcode}] 비디오/이미지 파일을 찾을 수 없습니다.")
+#                 if proc.stderr:
+#                     logger.error(f"[gallery-dl stderr]\n{proc.stderr}")
+#                 return None, caption_txt
+
+#             # 캐러셀 index 처리 (URL의 img_index는 1-based 가정)
+#             idx_1_based = _get_img_index(url)
+#             if idx_1_based is not None:
+#                 i = idx_1_based - 1
+#                 if i < 0 or i >= len(image_files):
+#                     logger.warning(f"[{shortcode}] img_index={idx_1_based} 범위 초과 → 첫 장으로 대체")
+#                     i = 0
+#             else:
+#                 i = 0
+
+#             with open(image_files[i], "rb") as f:
+#                 stream = BytesIO(f.read())
+
+#             logger.info(f"[{shortcode}] 이미지 다운로드 완료 (메모리).")
+#             return stream, caption_txt
+
+#         except subprocess.CalledProcessError as e:
+#             logger.error(f"gallery-dl 오류: {e.stderr}")
+#             return None, ""
+#         except FileNotFoundError:
+#             logger.error("gallery-dl이 설치되지 않았습니다. 'pip install gallery-dl' 실행")
+#             return None, ""
+#         except Exception as e:
+#             logger.error(f"예기치 않은 오류: {e}")
+#             return None, ""
+
+
 def get_instagram_content_ytdlp(state: ExtractionState) -> tuple[BytesIO | None, str]:
     """
     yt-dlp를 사용하여 Instagram 컨텐츠를 BytesIO로 다운로드
