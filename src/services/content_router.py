@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from src.services.preprocess.sns import(
     get_youtube_content,
     get_instagram_image_scrapfly,
-    get_instagram_content_gallerydl,
+    # get_instagram_content_gallerydl, 
     get_instagram_content_ytdlp
 )
 
@@ -52,11 +52,9 @@ def type_router(state: ExtractionState) -> None:
                 # ScrapFly 이미지 우선
                 stream, caption = get_instagram_image_scrapfly(state)
                 if not stream:
-                    # gallery-dl 폴백
-                    stream, caption = get_instagram_content_gallerydl(state)
-                if not stream:
-                    # yt-dlp 마지막 폴백
+                    # yt-dlp 폴백
                     stream, caption = get_instagram_content_ytdlp(state)
+
                 # State 업데이트
                 state['extractedData'].update({
                     'imageStream': stream,
@@ -64,10 +62,8 @@ def type_router(state: ExtractionState) -> None:
                 })
             
             elif content_type == 'video':
-                # yt-dlp → gallery-dl 순서
+                # yt-dlp
                 stream, caption = get_instagram_content_ytdlp(state)
-                if not stream:
-                    stream, caption = get_instagram_content_gallerydl(state)
                 # State 업데이트
                 state['extractedData'].update({
                     'contentStream': stream,
