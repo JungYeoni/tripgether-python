@@ -1,6 +1,7 @@
 """src.modules.models.ocr.py
 인스타그램 게시물 이미지의 텍스트를 OCR을 통해 추출합니다.
 """
+import time
 import requests
 import logging
 from io import BytesIO
@@ -46,7 +47,8 @@ def get_post_text_upstage(image_stream: BytesIO) -> str:
         raise KeyError("Upstage OCR 응답에 'text' 키가 없습니다")
 
     ocr_text = response_data['text']
-    logger.info("Upstage OCR 처리 완료")
+    logger.info(f"Upstage OCR 처리 완료: {ocr_text}")
+    time.sleep(1)
 
     return ocr_text
 
