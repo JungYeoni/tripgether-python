@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 from src.services.preprocess.sns import(
     get_youtube_content,
     get_instagram_image_scrapfly,
-    # get_instagram_content_gallerydl, 
     get_instagram_content_ytdlp
 )
 
