@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from src.services.preprocess.sns import(
     get_youtube_content,
     get_instagram_image_scrapfly,
-    get_instagram_content_gallerydl,
+    # get_instagram_content_gallerydl, 
     get_instagram_content_ytdlp
 )
 
@@ -50,13 +50,30 @@ def type_router(state: ExtractionState) -> None:
         elif sns_platform == 'instagram':
             if content_type == 'image':
                 # ScrapFly 이미지 우선
-                stream, caption = get_instagram_image_scrapfly(state)
+                stream = None
+                caption = ""
+                try:
+                    stream, caption = get_instagram_image_scrapfly(state)
+                    # 리스트인 경우 빈 리스트도 실패로 간주
+                    if not stream or (isinstance(stream, list) and len(stream) == 0):
+                        stream = None
+                except Exception as e:
+                    logger.warning(f"ScrapFly 이미지 다운로드 실패: {e}. yt-dlp로 폴백합니다.")
+                    stream = None
+                
+                # ScrapFly 실패 시 yt-dlp 폴백
                 if not stream:
-                    # gallery-dl 폴백
-                    stream, caption = get_instagram_content_gallerydl(state)
-                if not stream:
-                    # yt-dlp 마지막 폴백
-                    stream, caption = get_instagram_content_ytdlp(state)
+                    try:
+                        ytdlp_stream, caption = get_instagram_content_ytdlp(state)
+                        #  워크플로우는 리스트를 기대하므로 yt-dlp 반환값 리스트로 수정 (원래 BytesIO를 반환)
+                        if ytdlp_stream:
+                            stream = [ytdlp_stream]
+                        else:
+                            stream = None
+                    except Exception as e:
+                        logger.error(f"yt-dlp 이미지 다운로드도 실패: {e}")
+                        raise CustomError(f"이미지 다운로드 실패 (ScrapFly 및 yt-dlp 모두 실패): {str(e)}")
+
                 # State 업데이트
                 state['extractedData'].update({
                     'imageStream': stream,
@@ -64,10 +81,8 @@ def type_router(state: ExtractionState) -> None:
                 })
             
             elif content_type == 'video':
-                # yt-dlp → gallery-dl 순서
+                # yt-dlp
                 stream, caption = get_instagram_content_ytdlp(state)
-                if not stream:
-                    stream, caption = get_instagram_content_gallerydl(state)
                 # State 업데이트
                 state['extractedData'].update({
                     'contentStream': stream,

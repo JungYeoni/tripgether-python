@@ -3,7 +3,7 @@
 """
 from pydantic import BaseModel, Field
 from uuid import UUID
-from typing import Literal
+from typing import Literal, Optional
 
 
 class ContentInfo(BaseModel):
@@ -21,10 +21,12 @@ class ContentInfo(BaseModel):
     }
     """
     contentId: UUID = Field(..., description="Content UUID")
-    thumbnailUrl: str | None = Field(default=None, description="썸네일 URL")
-    platform: Literal["YOUTUBE", "INSTAGRAM"] = Field(..., description="플랫폼")
+    thumbnailUrl: Optional[str] = Field(default=None, description="썸네일 URL")
+    platform: Optional[Literal["YOUTUBE", "INSTAGRAM", "UNKNOWN"]] = Field(default=None, description="플랫폼")
     title: str = Field(..., description="콘텐츠 제목")
-    summary: str | None = Field(default=None, description="AI 콘텐츠 요약")
+    summary: Optional[str] = Field(default=None, description="AI 콘텐츠 요약")
+    contentUrl: Optional[str] = Field(default=None, description="콘텐츠 URL")
+    platformUploader: Optional[str] = Field(default=None, description="업로더 아이디")
 
     class Config:
         json_schema_extra = {
