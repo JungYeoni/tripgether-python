@@ -19,6 +19,69 @@ logging.getLogger("httpx").setLevel(logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# 비동기 함수
+async def send_callback(payload: AiCallbackRequest) -> bool:
+    """
+    백엔드 콜백 API로 최종 결과를 전송합니다.
+    """
+    url = settings.BACKEND_CALLBACK_URL
+    logger.info(f"[Callback] 전송 준비: {url} (Status: {payload.resultStatus})")
+
+    headers = {
+        "X-API-Key": settings.BACKEND_API_KEY
+    }
+
+    try:
+        # httpx.AsyncClient를 사용해 백엔드 콜백 요청 보내기
+        async with httpx.AsyncClient(timeout=10) as client: 
+            response = await client.post(
+                url,
+                json=payload.model_dump(mode="json"),
+                headers=headers
+            )
+        
+        # HTTP 요청은 성공했으나 응답 코드가 200이 아닐 경우 (예: 400, 500)
+        if 200 <= response.status_code < 300:
+            logger.info(f"[Callback] 완료: {response.status_code}")
+            logger.info(f"[Callback] 응답 본문: {response.text}")
+            return True
+        else:
+            logger.error(f"[Callback] 전송 실패 (HTTP {response.status_code}): {response.text}")
+            return False
+
+    except httpx.TimeoutException:
+        logger.error("[Callback] 전송 실패: HTTP 요청 타임아웃 발생")
+        return False
+    except Exception as e:
+        logger.error(f"[Callback] 전송 중 예외 발생: {type(e).__name__} - {str(e)}")
+        return False
+
+
+# FAILED 콜백 전송을 위한 헬퍼 함수 
+async def send_failed_callback(request: PlaceExtractionRequest, exc: Exception):
+    """
+    예외 발생 시 FAILED 상태의 콜백을 전송하는 헬퍼 함수 
+    """
+    faliled_content_info = ContentInfo(
+        contentId=request.contentId,
+        platform="UNKNOWN",
+        title=f"Error: {type(exc).__name__}",
+        summary=str(exc), # 에러메시지를 summary에 포함하여 벡엔드에 전달 
+        thumbnailUrl=None
+    )
+
+    failed_payload = AiCallbackRequest(
+        resultStatus="FAILED",
+        contentId=request.contentId,
+        snsPlatform="UNKNOWN",
+        contentInfo=faliled_content_info,
+        palces=[]
+    )
+
+    # send_callback 함수 호출 
+    await send_callback(failed_payload)
+
+# 메인 비동기 처리 함수  
 async def process_extraction_in_background(request: PlaceExtractionRequest):
     """
     백엔드에서 전달받은 장소 추출 요청을 처리하고,
@@ -50,7 +113,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         else:
             meta = await asyncio.to_thread(extract_instagram_metadata, state)
 
-        # ContentInfo 구성
+        # ContentInfo 구성 
         content_info = ContentInfo(
             contentId=request.contentId,
             platform=platform.upper(),
@@ -69,7 +132,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             for p in result_places
         ]
 
-        # Callback payload 구성
+        # Callback payload 구성 (SUCCESS)
         callback_payload = AiCallbackRequest(
             resultStatus="SUCCESS",
             contentId=request.contentId,
@@ -78,33 +141,17 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             places=places
         )
 
-        logger.info(f"[Callback] 전송 준비: {settings.BACKEND_CALLBACK_URL}")
-        # logger.info(f"[Callback Request Headers] {headers}")
+        # 백엔드 Callback 요청 보내기
+        callback_success = await send_callback(callback_payload)
 
-
-        # 백엔드 Callback 요청 보내기 
-        # headers = {
-        #     "X-API-Key": settings.BACKEND_API_KEY, 
-        #     "Content-Type": "application/json"
-        # }
-
-        headers = {
-            "X-API-Key": settings.BACKEND_API_KEY
-        }
-
-        async with httpx.AsyncClient() as client:
-            response = await client.post(
-                settings.BACKEND_CALLBACK_URL,
-                json=callback_payload.model_dump(mode="json"),
-                headers=headers
-            )
-
-        logger.info(f"[Callback] 완료: {response.status_code}")
-        logger.info(f"[Callback] 응답 본문: {response.text}") # 확인용 
-
-        return True
+        return callback_success
 
     except Exception as e:
         logger.exception("[Background] 예외 발생")
+
+        # 예외 발생 시 FAILED 콜백 전송 실패 헬퍼 함수 호출 
+        await send_failed_callback(request, e)
+
+        # 파이프라인 실패했으므로 False 반환 
         return False
 
