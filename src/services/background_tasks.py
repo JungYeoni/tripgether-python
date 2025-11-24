@@ -130,11 +130,13 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             meta = await asyncio.to_thread(extract_instagram_metadata, state)
 
         # ContentInfo 구성 
+        platform_value = (platform or "UNKNOWN").upper()
         content_info = ContentInfo(
+            contentId=request.contentId,
             title=meta.get("title"),
-            contentUrl=state.get("snsUrl"),
+            contentUrl=meta.get("contentUrl") or state.get("snsUrl"),
             thumbnailUrl=meta.get("thumbnailUrl"),
-            platformUploder=platform.upper(), # 수정 
+            platformUploader=meta.get("platformUploader"),
             summary=summary,
         )
 
@@ -143,8 +145,11 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             PlaceExtractionDict(
                 name=p.name,
                 address=p.address,
-                description=p.description
-                # rawData 추후 로직 확장 시 추가 
+                country=p.country,
+                latitude=p.latitude,
+                longitude=p.longitude,
+                description=p.description,
+                rawData=p.rawData,
             )
             for p in result_places
         ]
@@ -153,7 +158,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         callback_payload = AiCallbackRequest(
             contentId=request.contentId,
             resultStatus="SUCCESS",
-            snsPlatform=platform.upper(),
+            snsPlatform=platform_value,
             contentInfo=content_info,
             places=places
         )
