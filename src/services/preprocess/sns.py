@@ -4,6 +4,7 @@
 - 유튜브 숏츠를 다운로드 합니다.
     (Google API 및 yt-dlp 사용 버전)
 """
+import pprint
 import os
 import json
 import requests
@@ -137,6 +138,9 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
 
         # 결과 파싱
         data = json.loads(result.content)
+
+        # raw json 전체를 로그로 출력
+        logger.info(f"Raw GraphQL Data (Full): \n{pprint.pformat(data)}")
         
         if "data" not in data or "xdt_shortcode_media" not in data["data"]:
             logger.error(f"릴스 데이터를 찾을 수 없습니다 (GraphQL 응답 오류). ScrapFly 원본 응답: {result.content}")
@@ -242,7 +246,13 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         # 응답 내용 일부 로깅 (디버깅용)
         logger.info(f"응답 내용 (처음 500자): {content_str[:500]}")
         
-        # JSON 파싱 전에 검증
+        # JSON 파싱 전 원본 데이터 전체를 출력하여 검증
+        try:
+            data_for_log = json.loads(content_str)
+            logger.info(f"Raw GraphQL Data (Full): \n{pprint.pformat(data_for_log)}")
+        except:
+            logger.info(f"Raw GraphQL Data (파싱 실패): \n{content_str}")
+
         if not content_str or not content_str.strip().startswith('{'):
             logger.error(f"유효하지 않은 JSON 응답: {content_str[:200]}")
             return None, ""
