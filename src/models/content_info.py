@@ -20,13 +20,11 @@ class ContentInfo(BaseModel):
       "summary": "샷포로 3대 스시 맛집 '토리톤' 방문..."
     }
     """
-    contentId: UUID = Field(..., description="Content UUID")
+    title: str = Field(..., description="콘텐츠 제목")
+    contentUrl: Optional[str] = Field(default=None, description="콘텐츠 URL")
     thumbnailUrl: Optional[str] = Field(default=None, description="썸네일 URL")
     platform: Optional[Literal["YOUTUBE", "INSTAGRAM", "UNKNOWN"]] = Field(default=None, description="플랫폼")
-    title: str = Field(..., description="콘텐츠 제목")
     summary: Optional[str] = Field(default=None, description="AI 콘텐츠 요약")
-    contentUrl: Optional[str] = Field(default=None, description="콘텐츠 URL")
-    platformUploader: Optional[str] = Field(default=None, description="업로더 아이디")
 
     class Config:
         json_schema_extra = {
