@@ -19,10 +19,21 @@ logging.getLogger("httpx").setLevel(logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-# 비동기 함수
+# 콜백 함수
 async def send_callback(payload: AiCallbackRequest) -> bool:
     """
     백엔드 콜백 API로 최종 결과를 전송합니다.
+
+    Args: 
+        payload: 콜백 요청 페이로드 (명세에 따른 필드 포함)
+
+    Returns: 
+        bool: 전송 성공 여부 (200 같은 상태 코드 시 True)
+    
+    - API Key는 X-API-Key 헤더로 전달됩니다.
+    - contentInfo는 SUCCESS 시에만 필수입니다.
+    - places는 SUCESS 시에만 포함됩니다.
+
     """
     url = settings.BACKEND_CALLBACK_URL
     logger.info(f"[Callback] 전송 준비: {url} (Status: {payload.resultStatus})")
@@ -74,19 +85,12 @@ async def send_failed_callback(request: PlaceExtractionRequest, exc: Exception):
         sns_platform = "INSTAGRAM"  # 기본값
         platform = "UNKNOWN"
     
-    faliled_content_info = ContentInfo(
-        contentId=request.contentId,
-        platform=platform,
-        title=f"Error: {type(exc).__name__}",
-        summary=str(exc), # 에러메시지를 summary에 포함하여 벡엔드에 전달 
-        thumbnailUrl=None
-    )
 
     failed_payload = AiCallbackRequest(
         contentId=request.contentId,
         resultStatus="FAILED",
         snsPlatform=sns_platform,
-        contentInfo=faliled_content_info,
+        contentInfo=None, # FAILED 시에는 None
         places=[]
     )
 
@@ -127,11 +131,11 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         # ContentInfo 구성 
         content_info = ContentInfo(
-            contentId=request.contentId,
-            platform=platform.upper(),
             title=meta.get("title"),
-            summary=summary,
+            contentUrl=state.get("snsUrl"),
             thumbnailUrl=meta.get("thumbnailUrl"),
+            platformUploder=platform.upper(), # 수정 
+            summary=summary,
         )
 
         # Place 리스트 구성
@@ -140,6 +144,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
                 name=p.name,
                 address=p.address,
                 description=p.description
+                # rawData 추후 로직 확장 시 추가 
             )
             for p in result_places
         ]
@@ -150,8 +155,7 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             resultStatus="SUCCESS",
             snsPlatform=platform.upper(),
             contentInfo=content_info,
-            places=places,
-            rawData=None  # 추후 로직 확장 시 추가
+            places=places
         )
 
         # 백엔드 Callback 요청 보내기
@@ -167,4 +171,3 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         # 파이프라인 실패했으므로 False 반환 
         return False
-
