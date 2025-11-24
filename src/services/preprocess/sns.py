@@ -4,7 +4,6 @@
 - 유튜브 숏츠를 다운로드 합니다.
     (Google API 및 yt-dlp 사용 버전)
 """
-import pprint
 import os
 import json
 import requests
@@ -139,8 +138,8 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         # 결과 파싱
         data = json.loads(result.content)
 
-        # raw json 전체를 로그로 출력
-        logger.info(f"Raw GraphQL Data (Full): \n{pprint.pformat(data)}")
+        # raw json 전체를 compact 형식으로 로그 출력
+        logger.info(f"ScrapFly 응답: {json.dumps(data, separators=(',', ':'))}")
         
         if "data" not in data or "xdt_shortcode_media" not in data["data"]:
             logger.error(f"릴스 데이터를 찾을 수 없습니다 (GraphQL 응답 오류). ScrapFly 원본 응답: {result.content}")
@@ -152,8 +151,9 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
         caption_txt = ""
         if media_data.get("edge_media_to_caption", {}).get("edges"):
             caption_txt = media_data["edge_media_to_caption"]["edges"][0]["node"]["text"]
+            logger.info(f"[{shortcode}] 캡션 추출 성공: {len(caption_txt)}자")
         else:
-            logger.debug(f"[{shortcode}] 이 릴스에는 본문 텍스트가 없습니다")
+            logger.warning(f"[{shortcode}] 캡션을 찾을 수 없습니다")
 
         # owner 메타데이터 저장 (플랫폼 업로더 정보 전달용)
         owner = media_data.get("owner", {})
@@ -161,14 +161,30 @@ def get_instagram_content(state: ExtractionState) -> tuple[BytesIO | None, str]:
             uploader_handle = owner.get("username") or owner.get("full_name")
             if uploader_handle:
                 extracted_data["platformUploader"] = uploader_handle
-            if owner.get("id"):
-                extracted_data["platformUploaderId"] = owner["id"]
+                logger.info(f"[{shortcode}] platformUploader 설정: {uploader_handle}")
+            else:
+                logger.warning(f"[{shortcode}] platformUploader를 찾을 수 없습니다 (owner: {json.dumps(owner, separators=(',', ':'))})")
+            
+            # platformUploaderId는 owner.username 사용
+            if owner.get("username"):
+                extracted_data["platformUploaderId"] = owner["username"]
+                logger.info(f"[{shortcode}] platformUploaderId 설정: {owner['username']}")
+            else:
+                logger.warning(f"[{shortcode}] platformUploaderId를 찾을 수 없습니다 (owner.username 없음)")
+        else:
+            logger.warning(f"[{shortcode}] owner 정보를 찾을 수 없습니다")
 
         # 썸네일 및 원본 URL 캐싱
+        # display_url을 우선적으로 사용 (썸네일 URL)
         thumbnail_candidate = media_data.get("display_url") or media_data.get("thumbnail_src")
         if thumbnail_candidate:
             extracted_data["thumbnailUrl"] = thumbnail_candidate
+            logger.info(f"[{shortcode}] 썸네일 URL 설정: {thumbnail_candidate}")
+        else:
+            logger.warning(f"[{shortcode}] 썸네일 URL을 찾을 수 없습니다 (display_url, thumbnail_src 모두 없음)")
+        
         extracted_data.setdefault("contentUrl", f"https://www.instagram.com/p/{shortcode}/")
+        logger.info(f"[{shortcode}] contentUrl 설정: {extracted_data['contentUrl']}")
 
         if not media_data.get("is_video") or not media_data.get("video_url"):
             logger.error(f"[{shortcode}] 비디오 URL을 찾을 수 없습니다")
@@ -243,31 +259,24 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         else:
             content_str = result.content
         
-        # 응답 내용 일부 로깅 (디버깅용)
-        logger.info(f"응답 내용 (처음 500자): {content_str[:500]}")
-        
-        # JSON 파싱 전 원본 데이터 전체를 출력하여 검증
-        try:
-            data_for_log = json.loads(content_str)
-            logger.info(f"Raw GraphQL Data (Full): \n{pprint.pformat(data_for_log)}")
-        except:
-            logger.info(f"Raw GraphQL Data (파싱 실패): \n{content_str}")
-
+        # JSON 파싱
         if not content_str or not content_str.strip().startswith('{'):
             logger.error(f"유효하지 않은 JSON 응답: {content_str[:200]}")
             return None, ""
         
-        # JSON 파싱
         data = json.loads(content_str)
+        
+        # ScrapFly 응답을 compact 형식으로 로그 출력
+        logger.info(f"ScrapFly 응답: {json.dumps(data, separators=(',', ':'))}")
         
         # GraphQL 에러 체크
         if "errors" in data:
-            logger.error(f"GraphQL 에러: {data['errors']}")
+            logger.error(f"GraphQL 에러: {json.dumps(data['errors'], separators=(',', ':'))}")
             return None, ""
         
         media = data.get("data", {}).get("xdt_shortcode_media")
         if not media:
-            logger.error(f"GraphQL 응답에 media 없음. 응답: {data}")
+            logger.error(f"GraphQL 응답에 media 없음. 응답: {json.dumps(data, separators=(',', ':'))}")
             return None, ""
 
         extracted_data = state.setdefault("extractedData", {})
@@ -276,14 +285,38 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
             uploader_handle = owner.get("username") or owner.get("full_name")
             if uploader_handle:
                 extracted_data["platformUploader"] = uploader_handle
-            if owner.get("id"):
-                extracted_data["platformUploaderId"] = owner["id"]
+                logger.info(f"[{shortcode}] platformUploader 설정: {uploader_handle}")
+            else:
+                logger.warning(f"[{shortcode}] platformUploader를 찾을 수 없습니다 (owner: {json.dumps(owner, separators=(',', ':'))})")
+            
+            # platformUploaderId는 owner.username 사용
+            if owner.get("username"):
+                extracted_data["platformUploaderId"] = owner["username"]
+                logger.info(f"[{shortcode}] platformUploaderId 설정: {owner['username']}")
+            else:
+                logger.warning(f"[{shortcode}] platformUploaderId를 찾을 수 없습니다 (owner.username 없음)")
+        else:
+            logger.warning(f"[{shortcode}] owner 정보를 찾을 수 없습니다")
+
+        # 썸네일 URL 설정 (display_url 우선 사용)
+        thumbnail_candidate = media.get("display_url") or media.get("thumbnail_src")
+        if thumbnail_candidate:
+            extracted_data["thumbnailUrl"] = thumbnail_candidate
+            logger.info(f"[{shortcode}] 썸네일 URL 설정: {thumbnail_candidate}")
+        else:
+            logger.warning(f"[{shortcode}] 썸네일 URL을 찾을 수 없습니다 (display_url, thumbnail_src 모두 없음)")
+        
+        extracted_data.setdefault("contentUrl", f"https://www.instagram.com/p/{shortcode}/")
+        logger.info(f"[{shortcode}] contentUrl 설정: {extracted_data['contentUrl']}")
 
         # 캡션
         caption = ""
         edges = media.get("edge_media_to_caption", {}).get("edges") or []
         if edges:
             caption = edges[0]["node"].get("text", "")
+            logger.info(f"[{shortcode}] 캡션 추출 성공: {len(caption)}자")
+        else:
+            logger.warning(f"[{shortcode}] 캡션을 찾을 수 없습니다")
 
         # 비디오는 제외
         if media.get("is_video"):
@@ -307,11 +340,6 @@ def get_instagram_image_scrapfly(state: ExtractionState) -> tuple[list[BytesIO] 
         if not image_urls:
             logger.error(f"[{shortcode}] 이미지 URL을 찾지 못했습니다")
             return None, caption
-
-        thumbnail_candidate = image_urls[0]
-        if thumbnail_candidate:
-            extracted_data["thumbnailUrl"] = thumbnail_candidate
-        extracted_data.setdefault("contentUrl", f"https://www.instagram.com/p/{shortcode}/")
         # 모든 이미지 다운로드
         streams = []
         for idx, img_url in enumerate(image_urls):
@@ -695,6 +723,15 @@ def extract_instagram_metadata(state: ExtractionState) -> dict:
     try:
         shortcode = extract_instagram_id(url)
         
+        # extractedData 확인 로깅
+        logger.info(f"[Metadata] extract_instagram_metadata 시작 - shortcode: {shortcode}")
+        logger.info(f"[Metadata] extractedData 키 목록: {list(extracted_data.keys())}")
+        logger.info(f"[Metadata] extractedData 값 확인:")
+        logger.info(f"  - thumbnailUrl: {extracted_data.get('thumbnailUrl')}")
+        logger.info(f"  - platformUploader: {extracted_data.get('platformUploader')}")
+        logger.info(f"  - contentUrl: {extracted_data.get('contentUrl')}")
+        logger.info(f"  - captionText: {len(extracted_data.get('captionText', ''))}자")
+        
         # 제목 생성 (임시)
         #FIXME: Instagram 제목 생성 로직 - 현재는 캡션 첫 줄 또는 기본값 사용
         caption = extracted_data.get('captionText', '')
@@ -711,13 +748,22 @@ def extract_instagram_metadata(state: ExtractionState) -> dict:
         platform_uploader = extracted_data.get("platformUploader")
         content_url = extracted_data.get("contentUrl") or f"https://www.instagram.com/p/{shortcode}/"
         
-        return {
+        result = {
             "title": title,
             "thumbnailUrl": thumbnail_url,
             "shortcode": shortcode,
             "contentUrl": content_url,
             "platformUploader": platform_uploader,
         }
+        
+        # 메타데이터 추출 결과 로깅
+        logger.info(f"[Metadata] extract_instagram_metadata 결과:")
+        logger.info(f"  - title: {result['title']}")
+        logger.info(f"  - thumbnailUrl: {result['thumbnailUrl']}")
+        logger.info(f"  - contentUrl: {result['contentUrl']}")
+        logger.info(f"  - platformUploader: {result['platformUploader']}")
+        
+        return result
     except Exception as e:
         logger.exception(f"Instagram 메타데이터 추출 실패: {e}")
         # 기본값 반환

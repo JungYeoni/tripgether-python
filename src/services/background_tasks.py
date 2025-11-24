@@ -4,6 +4,7 @@
 
 import asyncio
 import logging
+import json
 import httpx
 from src.core.config import settings
 from src.services.workflow import run_media_workflow
@@ -129,6 +130,10 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         else:
             meta = await asyncio.to_thread(extract_instagram_metadata, state)
 
+        # 메타데이터 추출 결과 로깅
+        logger.info(f"[Metadata] 추출 완료: {json.dumps(meta, separators=(',', ':'), ensure_ascii=False)}")
+        logger.info(f"[Metadata] extractedData 확인 - thumbnailUrl: {state['extractedData'].get('thumbnailUrl')}, platformUploader: {state['extractedData'].get('platformUploader')}, contentUrl: {state['extractedData'].get('contentUrl')}")
+
         # ContentInfo 구성 
         platform_value = (platform or "UNKNOWN").upper()
         content_info = ContentInfo(
@@ -139,6 +144,14 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             platformUploader=meta.get("platformUploader"),
             summary=summary,
         )
+
+        # ContentInfo 구성 결과 로깅
+        logger.info(f"[ContentInfo] 구성 완료:")
+        logger.info(f"  - title: {content_info.title}")
+        logger.info(f"  - contentUrl: {content_info.contentUrl}")
+        logger.info(f"  - thumbnailUrl: {content_info.thumbnailUrl}")
+        logger.info(f"  - platformUploader: {content_info.platformUploader}")
+        logger.info(f"  - summary: {len(summary)}자")
 
         # Place 리스트 구성
         places = [
@@ -162,6 +175,15 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
             contentInfo=content_info,
             places=places
         )
+
+        # Callback 전송 전 ContentInfo 최종 확인 로깅
+        logger.info(f"[Callback] ContentInfo 최종 확인:")
+        logger.info(f"  - contentId: {callback_payload.contentInfo.contentId}")
+        logger.info(f"  - title: {callback_payload.contentInfo.title}")
+        logger.info(f"  - contentUrl: {callback_payload.contentInfo.contentUrl}")
+        logger.info(f"  - thumbnailUrl: {callback_payload.contentInfo.thumbnailUrl}")
+        logger.info(f"  - platformUploader: {callback_payload.contentInfo.platformUploader}")
+        logger.info(f"  - summary: {len(callback_payload.contentInfo.summary) if callback_payload.contentInfo.summary else 0}자")
 
         # 백엔드 Callback 요청 보내기
         callback_success = await send_callback(callback_payload)
