@@ -4,6 +4,7 @@
 
 import asyncio
 import logging
+import json
 import httpx
 from src.core.config import settings
 from src.services.workflow import run_media_workflow
@@ -19,10 +20,21 @@ logging.getLogger("httpx").setLevel(logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-# 비동기 함수
+# 콜백 함수
 async def send_callback(payload: AiCallbackRequest) -> bool:
     """
     백엔드 콜백 API로 최종 결과를 전송합니다.
+
+    Args: 
+        payload: 콜백 요청 페이로드 (명세에 따른 필드 포함)
+
+    Returns: 
+        bool: 전송 성공 여부 (200 같은 상태 코드 시 True)
+    
+    - API Key는 X-API-Key 헤더로 전달됩니다.
+    - contentInfo는 SUCCESS 시에만 필수입니다.
+    - places는 SUCESS 시에만 포함됩니다.
+
     """
     url = settings.BACKEND_CALLBACK_URL
     logger.info(f"[Callback] 전송 준비: {url} (Status: {payload.resultStatus})")
@@ -74,19 +86,12 @@ async def send_failed_callback(request: PlaceExtractionRequest, exc: Exception):
         sns_platform = "INSTAGRAM"  # 기본값
         platform = "UNKNOWN"
     
-    faliled_content_info = ContentInfo(
-        contentId=request.contentId,
-        platform=platform,
-        title=f"Error: {type(exc).__name__}",
-        summary=str(exc), # 에러메시지를 summary에 포함하여 벡엔드에 전달 
-        thumbnailUrl=None
-    )
 
     failed_payload = AiCallbackRequest(
         contentId=request.contentId,
         resultStatus="FAILED",
         snsPlatform=sns_platform,
-        contentInfo=faliled_content_info,
+        contentInfo=None, # FAILED 시에는 None
         places=[]
     )
 
@@ -125,21 +130,39 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         else:
             meta = await asyncio.to_thread(extract_instagram_metadata, state)
 
+        # 메타데이터 추출 결과 로깅
+        logger.info(f"[Metadata] 추출 완료: {json.dumps(meta, separators=(',', ':'), ensure_ascii=False)}")
+        logger.info(f"[Metadata] extractedData 확인 - thumbnailUrl: {state['extractedData'].get('thumbnailUrl')}, platformUploader: {state['extractedData'].get('platformUploader')}, contentUrl: {state['extractedData'].get('contentUrl')}")
+
         # ContentInfo 구성 
+        platform_value = (platform or "UNKNOWN").upper()
         content_info = ContentInfo(
             contentId=request.contentId,
-            platform=platform.upper(),
             title=meta.get("title"),
-            summary=summary,
+            contentUrl=meta.get("contentUrl") or state.get("snsUrl"),
             thumbnailUrl=meta.get("thumbnailUrl"),
+            platformUploader=meta.get("platformUploader"),
+            summary=summary,
         )
+
+        # ContentInfo 구성 결과 로깅
+        logger.info(f"[ContentInfo] 구성 완료:")
+        logger.info(f"  - title: {content_info.title}")
+        logger.info(f"  - contentUrl: {content_info.contentUrl}")
+        logger.info(f"  - thumbnailUrl: {content_info.thumbnailUrl}")
+        logger.info(f"  - platformUploader: {content_info.platformUploader}")
+        logger.info(f"  - summary: {len(summary)}자")
 
         # Place 리스트 구성
         places = [
             PlaceExtractionDict(
                 name=p.name,
                 address=p.address,
-                description=p.description
+                country=p.country,
+                latitude=p.latitude,
+                longitude=p.longitude,
+                description=p.description,
+                rawData=p.rawData,
             )
             for p in result_places
         ]
@@ -148,11 +171,19 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
         callback_payload = AiCallbackRequest(
             contentId=request.contentId,
             resultStatus="SUCCESS",
-            snsPlatform=platform.upper(),
+            snsPlatform=platform_value,
             contentInfo=content_info,
-            places=places,
-            rawData=None  # 추후 로직 확장 시 추가
+            places=places
         )
+
+        # Callback 전송 전 ContentInfo 최종 확인 로깅
+        logger.info(f"[Callback] ContentInfo 최종 확인:")
+        logger.info(f"  - contentId: {callback_payload.contentInfo.contentId}")
+        logger.info(f"  - title: {callback_payload.contentInfo.title}")
+        logger.info(f"  - contentUrl: {callback_payload.contentInfo.contentUrl}")
+        logger.info(f"  - thumbnailUrl: {callback_payload.contentInfo.thumbnailUrl}")
+        logger.info(f"  - platformUploader: {callback_payload.contentInfo.platformUploader}")
+        logger.info(f"  - summary: {len(callback_payload.contentInfo.summary) if callback_payload.contentInfo.summary else 0}자")
 
         # 백엔드 Callback 요청 보내기
         callback_success = await send_callback(callback_payload)
@@ -167,4 +198,3 @@ async def process_extraction_in_background(request: PlaceExtractionRequest):
 
         # 파이프라인 실패했으므로 False 반환 
         return False
-

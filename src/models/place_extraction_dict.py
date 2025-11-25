@@ -2,6 +2,7 @@
 장소 추출 데이터 스키마
 """
 from pydantic import BaseModel, Field
+from typing import Optional
 
 
 class PlaceExtractionDict(BaseModel):
@@ -15,9 +16,13 @@ class PlaceExtractionDict(BaseModel):
       "description": "칼국수와 만두로 유명한 맛집"
     }
     """
-    name: str = Field(description="장소명")
-    address: str = Field(description="주소")
-    description: str = Field(description="장소 설명")
+    name: str = Field(..., description="장소명")
+    address: Optional[str] = Field(default=None, description="주소")
+    country: Optional[str] = Field(default=None, description="국가 코드")
+    latitude: Optional[str] = Field(default=None, description="위도")
+    longitude: Optional[str] = Field(default=None, description="경도")
+    description: Optional[str] = Field(default=None, description="장소 설명")
+    rawData: Optional[str] = Field(default=None, description="AI 추출 원본 데이터")
 
 
 class PlaceExtractionDictList(BaseModel):
